@@ -18,8 +18,7 @@ are hidden on the site automatically.
 - Room `price` in `roomCategories` (the site says "Price on request" until then)
 - `seo.siteUrl`: the live domain (then also add a `public/sitemap.xml`)
 - `kidsPolicy.chargePerNight`: extra charge per child above 8 years (the assistant says "confirmed on WhatsApp" until then)
-- `stayTimes.checkOut`: check-out time
-- `terms.items`, `addOns`: only if the property offers them
+- `addOns`: only if the property offers them
 
 The food menu is `meals` in the same file. The WhatsApp assistant's answers are built from
 this config in `src/data/assistantAnswers.js`; its tick-box requests are `specialRequests`.
@@ -30,14 +29,23 @@ this config in `src/data/assistantAnswers.js`; its tick-box requests are `specia
 - Original files are not copied into `dist/`. Only the optimized files are deployed.
 - The logo is `public/images/original/brand/Hill_view_Homes_logo.png`.
 
-## Live availability (optional, off by default)
-Without a database, guests pick rooms and dates and send the enquiry on WhatsApp.
-To show booked dates and switch on the `/admin` page:
+## Live availability and admin page (Firebase)
+The site is connected to the Firebase project `hillviewhomes-25e7b` (`firebaseConfig` in
+`src/data/siteConfig.js`). It shows booked dates, saves each booking and has an `/admin` page.
+In the [Firebase console](https://console.firebase.google.com/project/hillviewhomes-25e7b):
 
-1. Create a Firebase project **for Hillview Homes** and add a web app.
-2. Paste its web config into `firebaseConfig` in `src/data/siteConfig.js`.
-3. Firestore Database → **Rules** → paste [`firestore.rules`](firestore.rules) → **Publish**.
-4. Authentication → enable email/password, add the owner as a user, then create a
-   document in the `admins` collection whose id is that user's UID.
+1. Firestore Database → **Rules** → paste [`firestore.rules`](firestore.rules) → **Publish**
+   (again after every change to that file).
+2. Authentication → Sign-in method → enable **Email/Password**. Then Users → **Add user**:
+   `admin@hillviewhomes-25e7b.firebaseapp.com` with a strong password. On the site the owner
+   signs in with the username `admin` (the part before the @).
+   Firestore → create the collection `admins` with a document whose id is that user's UID.
+3. Authentication → Settings → **Authorized domains** → add the live domain.
+
+Until the rules are published, bookings still open WhatsApp but aren't saved.
+
+The owner can filter, confirm and cancel bookings, and block dates, from the admin icon in the
+menu bar. Pending and confirmed bookings and blocked dates are closed for other guests.
+`VITE_FIREBASE_EMULATOR=1 npm run dev` uses a local Firebase emulator instead of the real project.
 
 If you add a room, also add its unit id to `roomIds()` in `firestore.rules`.

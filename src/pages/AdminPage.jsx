@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertCircle, BedDouble, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, Flame, Footprints, Loader2,
-  LogIn, LogOut, Mail, Phone, Search, ShieldAlert, Users, Utensils, X,
+  AlertCircle, Ban, BedDouble, CalendarCheck, CalendarClock, CalendarOff, Check, ChevronLeft, ChevronRight, Clock, Copy, Eye, EyeOff, Flame,
+  Footprints, Globe, LoaderCircle as Loader2, LockKeyhole, LogIn, LogOut, MessageSquareText, Phone, Search, ShieldAlert, UserRound, Users, Utensils, X,
 } from 'lucide-react';
 import Logo from '../components/Logo.jsx';
 import WhatsAppIcon from '../components/WhatsAppIcon.jsx';
-import { bookableRooms, property } from '../data/siteConfig.js';
-import { intlPhone } from '../data/helpers.js';
-import { describeMeals, describeRooms, fmtDate, inr, nightsBetween, roomById } from '../data/booking.js';
-import { fromISO, nightsOf, toISO, todayISO } from '../lib/dates.js';
-import { CANCEL_REASONS, cancelBooking, confirmBooking, isAdmin, login, logout, onUser, resetPassword, watchBookings } from '../lib/admin.js';
+import { addOns, bookableRooms, kidsPolicy, property } from '../data/siteConfig.js';
+import { chargedKids, describeGuests, describeMeals, describeRooms, fmtDate, fmtDay, inr, nightsBetween, nightsText, roomById } from '../data/booking.js';
+import { addDaysISO, fromISO, monthOf, nightsOf, todayISO, upcomingDays } from '../lib/dates.js';
+import {
+  CANCEL_REASONS, blockDates, cancelBooking, confirmBooking, isAdmin, login, logout, onUser, unblockDates, usernameOf, watchBlocks, watchBookings,
+} from '../lib/admin.js';
 
 const BASE = import.meta.env.BASE_URL;
 const WEEK = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
@@ -19,7 +20,7 @@ const STATUS = {
   cancelled: { label: 'Cancelled', cls: 'bg-red-50 text-red-700' },
 };
 
-/** /admin — owner's bookings panel. Not linked from the website and hidden from search engines. */
+/** /admin — owner's bookings panel, opened from the admin icon. Hidden from search engines. */
 export default function AdminPage() {
   const [user, setUser] = useState(undefined); // undefined = checking, null = signed out
   const [admin, setAdmin] = useState(null);
@@ -44,8 +45,10 @@ export default function AdminPage() {
 /* ─────────────────────────── Login ─────────────────────────── */
 
 const AUTH_ERRORS = {
-  'auth/invalid-credential': 'Wrong email or password.',
-  'auth/invalid-email': 'Please enter a valid email address.',
+  'auth/invalid-credential': 'Wrong username or password.',
+  'auth/wrong-password': 'Wrong username or password.',
+  'auth/user-not-found': 'Wrong username or password.',
+  'auth/invalid-email': 'Please enter a valid username.',
   'auth/user-disabled': 'This account has been disabled.',
   'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
   'auth/network-request-failed': 'No internet connection. Please check your network.',
@@ -54,49 +57,40 @@ const AUTH_ERRORS = {
 };
 
 function LoginScreen() {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null); // { ok?, text }
+  const [msg, setMsg] = useState('');
 
   const submit = async (e) => {
     e.preventDefault();
-    setBusy(true); setMsg(null);
-    try { await login(email, password); } catch (err) { setMsg({ text: AUTH_ERRORS[err.code] ?? `Sign-in failed (${err.code ?? err.message}).` }); }
+    setBusy(true); setMsg('');
+    try { await login(username, password); } catch (err) { setMsg(AUTH_ERRORS[err.code] ?? `Sign-in failed (${err.code ?? err.message}).`); }
     setBusy(false);
   };
-  const forgot = async () => {
-    if (!email) return setMsg({ text: 'Type your email above first, then tap "Forgot password?".' });
-    try { await resetPassword(email); setMsg({ ok: true, text: 'Password reset email sent. Check your inbox.' }); }
-    catch (err) { setMsg({ text: AUTH_ERRORS[err.code] ?? 'Could not send the reset email.' }); }
-  };
+  const field = 'w-full rounded-full border border-forest-900/15 bg-white py-3 pl-11 text-base outline-none focus:border-forest-800';
+  const icon = 'pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-forest-600';
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-forest-950 p-4">
       <form onSubmit={submit} className="w-full max-w-sm rounded-[1.75rem] bg-ivory p-8 shadow-2xl">
-        <div className="flex items-center gap-3">
-          <Logo size={48} alt="" />
-          <div>
-            <p className="font-display text-2xl text-forest-900">{property.name}</p>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-charcoal/50">Admin panel</p>
-          </div>
-        </div>
-        <label htmlFor="email" className="label mt-8">Email</label>
-        <input id="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
+        <Logo size={72} alt="" className="mx-auto" />
+        <h1 className="mt-4 text-center font-display text-3xl text-forest-900">Admin login</h1>
+        <p className="mt-1 text-center text-sm text-charcoal/60">{property.name} bookings</p>
+        <label htmlFor="username" className="label mt-7">Username</label>
+        <div className="relative"><UserRound className={icon} />
+          <input id="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={username} onChange={(e) => setUsername(e.target.value)} className={`${field} pr-4`} /></div>
         <label htmlFor="password" className="label mt-4">Password</label>
-        <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="field" />
-        {msg && (
-          <p role="alert" className={`mt-4 flex items-start gap-2 rounded-xl p-3 text-sm ${msg.ok ? 'bg-forest-50 text-forest-900' : 'bg-red-50 text-red-700'}`}>
-            {msg.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} {msg.text}
-          </p>
-        )}
+        <div className="relative"><LockKeyhole className={icon} />
+          <input id="password" type={show ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={`${field} pr-12`} />
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-2 text-charcoal/50 hover:text-charcoal">
+            {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
+        {msg && <p role="alert" className="mt-4 flex items-start gap-2 rounded-2xl bg-red-50 p-3 text-sm text-red-700"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {msg}</p>}
         <button type="submit" disabled={busy} className="btn-primary mt-6 w-full py-3 disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />} Sign in
         </button>
-        <div className="mt-4 flex justify-between text-xs">
-          <button type="button" onClick={forgot} className="font-semibold text-forest-700 hover:underline">Forgot password?</button>
-          <a href={BASE} className="text-charcoal/50 hover:text-charcoal">← Back to website</a>
-        </div>
+        <a href={BASE} className="mt-5 block text-center text-sm text-charcoal/60 hover:text-charcoal">Back to website</a>
       </form>
     </div>
   );
@@ -110,8 +104,8 @@ function NoAccess({ user }) {
         <ShieldAlert className="mx-auto h-10 w-10 text-amber-600" />
         <h1 className="mt-4 font-display text-2xl text-forest-900">No admin access yet</h1>
         <p className="mt-2 text-sm text-charcoal/65">
-          You're signed in as <b>{user.email}</b>, but this account isn't an admin. In the Firebase console, add a
-          document to the <b>admins</b> collection whose ID is this user ID:
+          You're signed in as <b>{usernameOf(user)}</b>, but this account isn't an admin yet. In the Firebase console, publish the
+          security rules, then add a document to the <b>admins</b> collection whose ID is this user ID:
         </p>
         <button onClick={() => { navigator.clipboard?.writeText(user.uid); setCopied(true); }}
           className="mx-auto mt-4 flex items-center gap-2 rounded-lg bg-forest-50 px-3 py-2 font-mono text-xs text-forest-900 hover:bg-forest-100">
@@ -128,50 +122,74 @@ const Centered = ({ children }) => <div className="flex min-h-svh items-center j
 
 /* ─────────────────────────── Dashboard ─────────────────────────── */
 
+/** Status filters. Everything is from today on; the day after check-out a booking moves to "Past". */
+const TABS = [
+  { id: 'upcoming', label: 'Upcoming', icon: CalendarClock, test: (b, t) => b.status !== 'cancelled' && b.checkOut >= t },
+  { id: 'pending', label: 'Pending', icon: Clock, test: (b, t) => b.status === 'pending' && b.checkOut >= t },
+  { id: 'confirmed', label: 'Confirmed', icon: CalendarCheck, test: (b, t) => b.status === 'confirmed' && b.checkOut >= t },
+  { id: 'blocked', label: 'Blocked dates', icon: CalendarOff },
+  { id: 'past', label: 'Past', test: (b, t) => b.status !== 'cancelled' && b.checkOut < t },
+  { id: 'cancelled', label: 'Cancelled', test: (b, t) => b.status === 'cancelled' && b.checkOut >= t },
+  { id: 'all', label: 'All', test: (b, t) => b.checkOut >= t },
+];
+const TILE = { upcoming: 'bg-forest-100 text-forest-800', pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-emerald-100 text-emerald-800', blocked: 'bg-slate-200 text-slate-700' };
+const writeError = (e) => (e.code === 'permission-denied'
+  ? 'Not allowed by the Firebase rules. Publish the latest firestore.rules (Firestore → Rules) and try again.'
+  : `Could not update (${e.code ?? e.message}).`);
+
+/** [{ roomId, date }] → consecutive runs: [{ roomId, from, to, nights: [{ roomId, date }] }], earliest first */
+function groupBlocks(blocks) {
+  const runs = [];
+  for (const b of [...blocks].sort((x, y) => x.roomId.localeCompare(y.roomId) || x.date.localeCompare(y.date))) {
+    const last = runs.at(-1);
+    if (last?.roomId === b.roomId && addDaysISO(last.to, 1) === b.date) { last.to = b.date; last.nights.push(b); }
+    else runs.push({ roomId: b.roomId, from: b.date, to: b.date, nights: [b] });
+  }
+  return runs.sort((x, y) => x.from.localeCompare(y.from));
+}
+
 function Dashboard({ user }) {
   const [bookings, setBookings] = useState(null);
+  const [blocks, setBlocks] = useState([]);
   const [error, setError] = useState('');
-  const [selected, setSelected] = useState(todayISO());
+  const [date, setDate] = useState(''); // '' = all dates
   const [tab, setTab] = useState('upcoming');
+  const [room, setRoom] = useState('');
+  const [source, setSource] = useState('');
   const [search, setSearch] = useState('');
+  const [blocking, setBlocking] = useState(null); // open block form: { rooms, from, to }
 
-  useEffect(() => watchBookings(
-    (list) => { setBookings(list); setError(''); },
-    (err) => setError(err.code === 'permission-denied'
+  useEffect(() => {
+    const fail = (err) => setError(err.code === 'permission-denied'
       ? 'Permission denied: publish the latest firestore.rules in the Firebase console.'
-      : `Could not load bookings (${err.code ?? err.message}).`),
-  ), []);
+      : `Could not load bookings (${err.code ?? err.message}).`);
+    const offs = [watchBookings((list) => { setBookings(list); setError(''); }, fail), watchBlocks(setBlocks, fail)];
+    return () => offs.forEach((off) => off());
+  }, []);
 
-  const active = useMemo(() => (bookings ?? []).filter((b) => b.status !== 'cancelled'), [bookings]);
-
-  // date → [{ roomId, booking }] for every booked night
+  // date → { roomId: booking | 'blocked' }
   const byDate = useMemo(() => {
     const m = new Map();
-    for (const b of active) {
-      for (const d of nightsOf(b.checkIn, b.checkOut)) {
-        if (!m.has(d)) m.set(d, []);
-        for (const roomId of b.rooms || []) m.get(d).push({ roomId, booking: b });
-      }
-    }
+    const put = (d, roomId, v) => m.set(d, { ...m.get(d), [roomId]: v });
+    for (const b of bookings ?? []) if (b.status !== 'cancelled') for (const d of nightsOf(b.checkIn, b.checkOut)) b.rooms.forEach((r) => put(d, r, b));
+    for (const b of blocks) put(b.date, b.roomId, 'blocked');
     return m;
-  }, [active]);
+  }, [bookings, blocks]);
 
   const today = todayISO();
-  const tonight = byDate.get(today) ?? [];
-  const stats = [
-    { label: 'Rooms booked tonight', value: `${tonight.length}/${bookableRooms.length}` },
-    { label: 'Arriving today', value: active.filter((b) => b.checkIn === today).length },
-    { label: 'Pending enquiries', value: active.filter((b) => b.status === 'pending' && b.checkOut > today).length },
-    { label: 'Upcoming bookings', value: active.filter((b) => b.checkOut > today).length },
-  ];
-
   const q = search.trim().toLowerCase();
-  const listed = (bookings ?? [])
-    .filter((b) => (tab === 'upcoming' ? b.status !== 'cancelled' && b.checkOut > today
-      : tab === 'past' ? b.status !== 'cancelled' && b.checkOut <= today
-      : tab === 'cancelled' ? b.status === 'cancelled' : true))
-    .filter((b) => !q || `${b.name} ${b.phone} ${b.email} ${describeRooms(b.rooms)}`.toLowerCase().includes(q))
-    .sort((a, b) => (tab === 'upcoming' ? a.checkIn.localeCompare(b.checkIn) : b.checkIn.localeCompare(a.checkIn)));
+  // Room, source, date and search filters apply to every tab
+  const filtered = (bookings ?? []).filter((b) => (!room || b.rooms.includes(room)) && (!source || b.source === source)
+    && (!date || (b.checkIn <= date && b.checkOut >= date))
+    && (!q || `${b.name} ${b.phone} ${b.phone.replace(/\D/g, '')} ${describeRooms(b.rooms)}`.toLowerCase().includes(q)));
+  const runs = groupBlocks(blocks.filter((b) => (!room || b.roomId === room) && (date ? b.date === date : b.date >= today)));
+  // With a date chosen, status tabs look at that date instead of today
+  const inTab = (t) => filtered.filter((b) => t.test(b, date || today));
+  const count = Object.fromEntries(TABS.map((t) => [t.id, t.test ? inTab(t).length : runs.length]));
+  const listed = tab === 'blocked' ? [] : inTab(TABS.find((t) => t.id === tab))
+    .sort((a, b) => (tab === 'past' ? b.checkIn.localeCompare(a.checkIn) : a.checkIn.localeCompare(b.checkIn)));
+  const anyFilter = date || room || source || q;
+  const select = 'min-w-0 rounded-full border border-forest-900/15 bg-white px-4 py-2.5 text-sm text-charcoal outline-none focus:border-forest-800';
 
   return (
     <div className="min-h-svh bg-ivory">
@@ -179,146 +197,224 @@ function Dashboard({ user }) {
         <div className="container-x flex items-center gap-3 py-3">
           <Logo size={40} alt="" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-xl leading-none">{property.name} · Bookings</p>
-            <p className="mt-1 truncate text-xs text-white/60">{user.email}</p>
+            <p className="truncate font-display text-xl leading-none">{property.name} bookings</p>
+            <p className="mt-1.5 flex items-center gap-1 truncate text-xs text-white/70"><UserRound className="h-3 w-3" /> {usernameOf(user)}</p>
           </div>
-          <a href={BASE} className="hidden text-sm text-white/70 hover:text-white sm:block">View website</a>
-          <button onClick={logout} className="flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm hover:bg-white/10">
+          <a href={BASE} aria-label="View website" className="flex items-center gap-2 rounded-full px-3 py-2 text-sm text-white/80 hover:bg-white/10"><Globe className="h-4 w-4" /> <span className="hidden sm:inline">View website</span></a>
+          <button onClick={logout} aria-label="Sign out" className="flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm hover:bg-white/10">
             <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </header>
 
-      <main className="container-x py-8">
-        {error && <p role="alert" className="mb-6 flex items-center gap-2 rounded-xl bg-red-50 p-4 text-sm text-red-700"><AlertCircle className="h-4 w-4" /> {error}</p>}
+      <main className="container-x py-6 sm:py-8">
+        {error && <p role="alert" className="mb-6 flex items-center gap-2 rounded-2xl bg-red-50 p-4 text-sm text-red-700"><AlertCircle className="h-4 w-4 shrink-0" /> {error}</p>}
         {!bookings && !error && <p className="flex items-center gap-2 text-charcoal/60"><Loader2 className="h-4 w-4 animate-spin" /> Loading bookings…</p>}
 
         {bookings && (
-          <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
-                  <p className="font-display text-3xl text-forest-900 tabular-nums">{s.value}</p>
-                  <p className="mt-1 text-xs font-medium text-charcoal/55">{s.label}</p>
-                </div>
-              ))}
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
+            <div className="contents lg:block lg:space-y-6">
+              <OccupancyCalendar byDate={byDate} selected={date} onSelect={(d) => setDate(d === date ? '' : d)} />
+              <DayRooms date={date || today} byDate={byDate} onBlock={(roomId) => setBlocking({ rooms: [roomId], from: date || today, to: date || today })} />
             </div>
 
-            <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-              <OccupancyCalendar byDate={byDate} selected={selected} onSelect={setSelected} />
-              <DayView date={selected} byDate={byDate} active={active} />
-            </div>
-
-            <section className="mt-12">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <h2 className="font-display text-3xl text-forest-900">All bookings</h2>
-                <label className="relative">
-                  <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-charcoal/40" />
-                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, phone, room…"
-                    className="field !py-2 pl-9 sm:w-72" aria-label="Search bookings" />
-                </label>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2" role="tablist">
-                {[['upcoming', 'Upcoming'], ['past', 'Past'], ['cancelled', 'Cancelled'], ['all', 'All']].map(([id, label]) => (
-                  <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition ${tab === id ? 'bg-forest-800 text-white' : 'bg-white text-charcoal/70 ring-1 ring-black/10 hover:ring-forest-600'}`}>
-                    {label}
+            <section className="order-first min-w-0 lg:order-none">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+                {TABS.slice(0, 4).map((t) => (
+                  <button key={t.id} onClick={() => setTab(t.id)} aria-pressed={tab === t.id}
+                    className={`flex items-center gap-3 rounded-2xl border bg-white p-3.5 text-left transition sm:p-4 ${tab === t.id ? 'border-forest-800 ring-1 ring-forest-800' : 'border-forest-900/10 hover:border-forest-800'}`}>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${TILE[t.id]}`}><t.icon className="h-4.5 w-4.5" /></span>
+                    <span><span className="block text-2xl leading-none font-semibold text-forest-900 tabular-nums">{count[t.id]}</span><span className="mt-1 block text-xs text-charcoal/65">{t.label}</span></span>
                   </button>
                 ))}
               </div>
-              <div className="mt-6 grid gap-4 xl:grid-cols-2">
-                {listed.map((b) => <BookingCard key={b.id} b={b} />)}
-                {!listed.length && <p className="text-sm text-charcoal/55">No bookings here.</p>}
+
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                <label className="relative col-span-2 min-w-0 sm:flex-1">
+                  <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-charcoal/50" />
+                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or number…" aria-label="Search bookings" className={`${select} w-full pl-10`} />
+                </label>
+                <select value={room} onChange={(e) => setRoom(e.target.value)} aria-label="Filter by room" className={select}>
+                  <option value="">All rooms</option>
+                  {bookableRooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                </select>
+                <select value={source} onChange={(e) => setSource(e.target.value)} aria-label="Filter by source" className={select}>
+                  <option value="">Chat and form</option>
+                  <option value="assistant">WhatsApp assistant</option>
+                  <option value="form">Website form</option>
+                </select>
               </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {TABS.slice(4).map((t) => (
+                  <button key={t.id} onClick={() => setTab(t.id)} aria-pressed={tab === t.id}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition ${tab === t.id ? 'bg-forest-800 text-white' : 'bg-white text-charcoal/75 ring-1 ring-black/10 hover:ring-forest-600'}`}>
+                    {t.label} <span className="tabular-nums opacity-70">{count[t.id]}</span>
+                  </button>
+                ))}
+                <button onClick={() => setBlocking({ rooms: room ? [room] : [], from: date || today, to: date || today })}
+                  className="ml-auto flex items-center gap-1.5 rounded-full border border-forest-900/20 bg-white px-4 py-2 text-sm font-semibold text-forest-900 hover:border-forest-800"><Ban className="h-4 w-4" /> Block dates</button>
+              </div>
+
+              {blocking && <BlockForm key={JSON.stringify(blocking)} initial={blocking} onClose={() => setBlocking(null)} onDone={() => setTab('blocked')} />}
+
+              <div className="mt-6 mb-3 flex flex-wrap items-center gap-2">
+                <h1 className="text-lg font-semibold text-forest-900">{TABS.find((t) => t.id === tab).label}{date && ` on ${fmtDay(date)}`}</h1>
+                {anyFilter && <button onClick={() => { setDate(''); setRoom(''); setSource(''); setSearch(''); }} className="flex items-center gap-1 rounded-full bg-forest-100 px-3 py-1 text-xs font-semibold text-forest-900 hover:bg-forest-200"><X className="h-3 w-3" /> Clear filters</button>}
+              </div>
+
+              {tab === 'blocked'
+                ? <div className="space-y-2">{runs.map((r) => <BlockRow key={`${r.roomId}${r.from}`} run={r} />)}{!runs.length && <Empty>No blocked dates. Use “Block dates” to close a room on the website and in the WhatsApp assistant.</Empty>}</div>
+                : <div className="grid items-start gap-4 2xl:grid-cols-2">{listed.map((b) => <BookingCard key={b.id} b={b} />)}{!listed.length && <Empty>No bookings here{anyFilter ? ' with these filters' : ''}.</Empty>}</div>}
             </section>
-          </>
+          </div>
         )}
       </main>
     </div>
   );
 }
 
-/* Month calendar: how many rooms are booked each night */
+const Empty = ({ children }) => <p className="rounded-2xl border border-dashed border-forest-900/20 p-8 text-center text-sm text-charcoal/65">{children}</p>;
+
+/* Month calendar: how full each night is. Tap a date to filter by it. */
 function OccupancyCalendar({ byDate, selected, onSelect }) {
-  const [month, setMonth] = useState(() => { const d = fromISO(selected); return new Date(d.getFullYear(), d.getMonth(), 1); });
-  const total = bookableRooms.length;
-  const days = useMemo(() => {
-    const lead = (month.getDay() + 6) % 7;
-    const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-    return [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => toISO(new Date(month.getFullYear(), month.getMonth(), i + 1)))];
-  }, [month]);
-  const shift = (n) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1));
   const today = todayISO();
+  const [month, setMonth] = useState(() => monthOf(today));
+  const total = bookableRooms.length;
+  const days = useMemo(() => upcomingDays(month), [month]);
+  const shift = (n) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1));
 
   return (
-    <div className="self-start rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5">
+    <div className="rounded-3xl border border-forest-900/10 bg-white p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
-        <button onClick={() => shift(-1)} aria-label="Previous month" className="rounded-full p-1.5 hover:bg-forest-50"><ChevronLeft className="h-4 w-4" /></button>
+        <button onClick={() => shift(-1)} disabled={month <= monthOf(today)} aria-label="Previous month" className="rounded-full p-2 hover:bg-forest-50 disabled:opacity-30"><ChevronLeft className="h-4 w-4" /></button>
         <p className="text-sm font-semibold">{month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</p>
-        <button onClick={() => shift(1)} aria-label="Next month" className="rounded-full p-1.5 hover:bg-forest-50"><ChevronRight className="h-4 w-4" /></button>
+        <button onClick={() => shift(1)} aria-label="Next month" className="rounded-full p-2 hover:bg-forest-50"><ChevronRight className="h-4 w-4" /></button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
-        {WEEK.map((w) => <span key={w} className="pb-1 text-[11px] font-semibold uppercase text-charcoal/45">{w}</span>)}
+        {WEEK.map((w) => <span key={w} className="pb-1 text-[11px] font-semibold text-charcoal/60">{w}</span>)}
         {days.map((iso, i) => {
           if (!iso) return <span key={`x${i}`} />;
-          const n = byDate.get(iso)?.length ?? 0;
-          const tone = n === 0 ? '' : n >= total ? 'bg-red-100 text-red-800' : 'bg-amber-50 text-amber-900';
+          const taken = Object.values(byDate.get(iso) ?? {});
+          const blocked = taken.filter((v) => v === 'blocked').length;
+          const pending = taken.filter((v) => v.status === 'pending').length;
+          const confirmed = taken.length - blocked - pending;
           const isSel = iso === selected;
           return (
             <button key={iso} onClick={() => onSelect(iso)} aria-pressed={isSel}
-              aria-label={`${fromISO(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}: ${n} of ${total} rooms booked`}
-              className={`flex h-12 flex-col items-center justify-center rounded-lg text-sm font-medium transition ${
-                isSel ? 'bg-forest-800 text-white' : `${tone} hover:ring-1 hover:ring-forest-600`} ${iso === today && !isSel ? 'ring-1 ring-forest-700' : ''}`}>
+              aria-label={`${fromISO(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}: ${confirmed} confirmed, ${pending} pending, ${blocked} blocked, ${total - taken.length} free`}
+              className={`flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-sm font-medium transition ${
+                isSel ? 'bg-forest-800 text-white' : taken.length >= total ? 'bg-red-50 text-red-800 hover:bg-red-100' : 'hover:bg-forest-50'} ${iso === today && !isSel ? 'ring-1 ring-forest-700' : ''}`}>
               {fromISO(iso).getDate()}
-              {n > 0 && <span className={`text-[10px] font-semibold ${isSel ? 'text-white/80' : ''}`}>{n}/{total}</span>}
+              <span className="flex h-1.5 gap-0.5">
+                {confirmed > 0 && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                {pending > 0 && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
+                {blocked > 0 && <span className={`h-1.5 w-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-slate-500'}`} />}
+              </span>
             </button>
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-charcoal/55">
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-amber-50 ring-1 ring-amber-200" /> Some rooms booked</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-red-100" /> Fully booked</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded ring-1 ring-forest-700" /> Today</span>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-charcoal/65">
+        {[['bg-emerald-500', 'Confirmed'], ['bg-amber-500', 'Pending'], ['bg-slate-500', 'Blocked'], ['bg-red-200', 'No rooms left']].map(([c, l]) => (
+          <span key={l} className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${c}`} /> {l}</span>
+        ))}
       </div>
     </div>
   );
 }
 
-/* One date: every room's guest that night, plus arrivals and departures */
-function DayView({ date, byDate, active }) {
-  const nights = byDate.get(date) ?? [];
-  const guestIn = (roomId) => nights.find((n) => n.roomId === roomId)?.booking;
-  const arriving = active.filter((b) => b.checkIn === date);
-  const departing = active.filter((b) => b.checkOut === date);
-  const staying = active.filter((b) => b.checkIn < date && b.checkOut > date);
-  const label = fromISO(date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+/* Every room on one night: guest, blocked or free */
+function DayRooms({ date, byDate, onBlock }) {
+  const [err, setErr] = useState('');
+  const day = byDate.get(date) ?? {};
+  const small = 'shrink-0 rounded-full border border-forest-900/20 px-3 py-1.5 text-xs font-semibold text-forest-900 hover:border-forest-800';
+  return (
+    <div className="rounded-3xl border border-forest-900/10 bg-white p-4 sm:p-5">
+      <h2 className="font-semibold text-forest-900">{date === todayISO() ? 'Tonight' : `Night of ${fmtDay(date)}`}</h2>
+      <p className="mt-0.5 text-sm text-charcoal/65">{bookableRooms.length - Object.keys(day).length} of {bookableRooms.length} rooms free</p>
+      <ul className="mt-3 divide-y divide-forest-900/10">
+        {bookableRooms.map((r) => {
+          const v = day[r.id];
+          return (
+            <li key={r.id} className="flex items-center gap-3 py-2.5">
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${!v ? 'bg-white ring-1 ring-forest-600' : v === 'blocked' ? 'bg-slate-500' : v.status === 'confirmed' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <span className="min-w-0 flex-1 text-sm">
+                <span className="block font-medium text-charcoal">{r.name}</span>
+                <span className="block truncate text-xs text-charcoal/65">{!v ? 'Free' : v === 'blocked' ? 'Blocked by you' : `${v.name} · ${STATUS[v.status]?.label}`}</span>
+              </span>
+              {!v && date >= todayISO() && <button className={small} onClick={() => onBlock(r.id)} aria-label={`Block ${r.name}`}>Block</button>}
+              {v === 'blocked' && <button className={small} aria-label={`Unblock ${r.name}`} onClick={() => unblockDates([{ roomId: r.id, date }]).catch((e) => setErr(writeError(e)))}>Unblock</button>}
+            </li>
+          );
+        })}
+      </ul>
+      {err && <p role="alert" className="mt-2 text-xs text-red-700">{err}</p>}
+    </div>
+  );
+}
+
+/* Close rooms on chosen nights */
+function BlockForm({ initial, onClose, onDone }) {
+  const [rooms, setRooms] = useState(initial.rooms);
+  const [from, setFrom] = useState(initial.from);
+  const [to, setTo] = useState(initial.to);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const nights = to >= from ? nightsOf(from, addDaysISO(to, 1)).length : 0;
+  const input = 'mt-1 block w-full min-w-0 rounded-full border border-forest-900/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-forest-800';
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!rooms.length) return setMsg('Choose at least one room.');
+    if (nights < 1 || nights > 60) return setMsg('Choose between 1 and 60 nights.');
+    setBusy(true); setMsg(null);
+    try {
+      const taken = await blockDates(rooms, from, to);
+      onDone();
+      if (!taken.length) return onClose();
+      setMsg(`Blocked, except nights that already have a booking: ${taken.map((t) => `${roomById(t.roomId)?.name} on ${fmtDay(t.date)}`).join(', ')}.`);
+    } catch (err) { setMsg(writeError(err)); }
+    return setBusy(false);
+  };
 
   return (
-    <div className="min-w-0 space-y-6">
-      <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5">
-        <h2 className="flex items-center gap-2 font-display text-2xl text-forest-900"><CalendarDays className="h-5 w-5" /> {label}</h2>
-        <p className="mt-1 text-sm text-charcoal/55">{nights.length} of {bookableRooms.length} rooms booked for this night</p>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-          {bookableRooms.map((r) => {
-            const b = guestIn(r.id);
-            return (
-              <div key={r.id} className={`rounded-xl p-3 text-sm ${b ? 'bg-forest-800 text-white' : 'bg-forest-50 text-forest-900'}`}>
-                <p className="flex items-center gap-1.5 font-semibold"><BedDouble className="h-3.5 w-3.5" /> {r.name}</p>
-                <p className={`mt-1 truncate text-xs ${b ? 'text-white/80' : 'text-forest-700/70'}`}>{b ? `${b.name} · ${b.phone}` : 'Free'}</p>
-              </div>
-            );
-          })}
-        </div>
+    <form onSubmit={submit} className="mt-4 rounded-2xl border border-forest-800 bg-white p-4 sm:p-5" aria-label="Block dates">
+      <div className="flex items-start justify-between gap-3">
+        <div><h2 className="font-semibold text-forest-900">Block dates</h2><p className="mt-0.5 text-sm text-charcoal/65">Guests can't choose these rooms on these nights, on the website or in the WhatsApp assistant.</p></div>
+        <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1.5 hover:bg-forest-50"><X className="h-4 w-4" /></button>
       </div>
-      {[['Arriving', arriving], ['Staying', staying], ['Leaving', departing]].map(([title, list]) => list.length > 0 && (
-        <div key={title}>
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-charcoal/55">{title} ({list.length})</h3>
-          <div className="grid gap-4 xl:grid-cols-2">{list.map((b) => <BookingCard key={b.id} b={b} />)}</div>
-        </div>
-      ))}
-      {!arriving.length && !staying.length && !departing.length && (
-        <p className="rounded-2xl bg-white p-5 text-sm text-charcoal/55 ring-1 ring-black/5">No guests on this date.</p>
-      )}
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <label className="min-w-0 text-xs font-medium text-charcoal/70">First night<input type="date" required min={todayISO()} value={from} onChange={(e) => { setFrom(e.target.value); if (e.target.value > to) setTo(e.target.value); }} className={input} /></label>
+        <label className="min-w-0 text-xs font-medium text-charcoal/70">Last night<input type="date" required min={from} value={to} onChange={(e) => setTo(e.target.value)} className={input} /></label>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2.5">
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-4 w-4 accent-forest-800" checked={rooms.length === bookableRooms.length} onChange={(e) => setRooms(e.target.checked ? bookableRooms.map((r) => r.id) : [])} /> All rooms</label>
+        {bookableRooms.map((r) => (
+          <label key={r.id} className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-forest-800" checked={rooms.includes(r.id)}
+            onChange={() => setRooms((cur) => (cur.includes(r.id) ? cur.filter((x) => x !== r.id) : [...cur, r.id]))} /> {r.name}</label>
+        ))}
+      </div>
+      {msg && <p role="alert" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{msg}</p>}
+      <button type="submit" disabled={busy} className="btn-primary mt-4 py-2.5 disabled:opacity-60">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ban className="h-4 w-4" />} Block {nights > 0 && nightsText(nights)}</button>
+    </form>
+  );
+}
+
+function BlockRow({ run }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const n = run.nights.length;
+  const free = async () => { setBusy(true); try { await unblockDates(run.nights); } catch (e) { setErr(writeError(e)); setBusy(false); } };
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-forest-900/10 bg-white p-4">
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${TILE.blocked}`}><CalendarOff className="h-4.5 w-4.5" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-forest-900">{roomById(run.roomId)?.name ?? run.roomId}</p>
+        <p className="text-sm text-charcoal/65">{n > 1 ? `${fmtDay(run.from)} to ${fmtDay(run.to)}` : fmtDay(run.from)} · {nightsText(n)}</p>
+        {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
+      </div>
+      <button onClick={free} disabled={busy} className="rounded-full border border-forest-900/20 px-4 py-2 text-sm font-semibold text-forest-900 hover:border-forest-800 disabled:opacity-60">Unblock</button>
     </div>
   );
 }
@@ -327,6 +423,10 @@ function DayView({ date, byDate, active }) {
 function BookingCard({ b }) {
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
+  const digits = b.phone.replace(/\D/g, '');
+  const charged = chargedKids(b.childAges);
+  const stay = `${describeRooms(b.rooms)}, ${fmtDate(b.checkIn)} to ${fmtDate(b.checkOut)}`;
+  const reply = b.status === 'confirmed' ? `Hello ${b.name}, your stay at ${property.name} is confirmed: ${stay}.` : `Hello ${b.name}, thank you for your enquiry at ${property.name}: ${stay}.`;
   const st = STATUS[b.status] ?? STATUS.pending;
   const n = nightsBetween(b.checkIn, b.checkOut);
   const [cancelling, setCancelling] = useState(false); // shows the cancel form
@@ -339,19 +439,17 @@ function BookingCard({ b }) {
       if (kind === 'cancel') { await cancelBooking(b, { reason, note }); setCancelling(false); }
       else await confirmBooking(b.id);
     } catch (e) {
-      setErr(e.code === 'permission-denied'
-        ? 'Not allowed by the Firebase rules. Publish the latest firestore.rules (Firestore → Rules) and try again.'
-        : `Could not update (${e.code ?? e.message}).`);
+      setErr(writeError(e));
     }
     setBusy('');
   };
 
   return (
-    <article className={`rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 ${b.status === 'cancelled' ? 'opacity-70' : ''}`}>
+    <article className={`rounded-2xl border border-forest-900/10 bg-white p-5 ${b.status === 'cancelled' ? 'opacity-70' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-display text-xl text-forest-900">{b.name}</p>
-          <p className="text-sm font-medium text-charcoal/70">{fmtDate(b.checkIn)} → {fmtDate(b.checkOut)} · {n} night{n === 1 ? '' : 's'}</p>
+          <p className="text-sm font-medium text-charcoal/70">{fmtDate(b.checkIn)} → {fmtDate(b.checkOut)} · {nightsText(n)}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${st.cls}`}>
           {st.label}{b.status === 'cancelled' && b.cancelReason === 'no-show' ? ' · No-show' : ''}
@@ -359,25 +457,24 @@ function BookingCard({ b }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2 text-sm">
-        <a href={`tel:+${intlPhone(b.phone)}`} className="flex items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1.5 text-forest-900 hover:bg-forest-100"><Phone className="h-3.5 w-3.5" /> {b.phone}</a>
-        <a href={`https://wa.me/${intlPhone(b.phone)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full bg-[#e7f8ee] px-3 py-1.5 text-[#17703d] hover:bg-[#d4f2e1]"><WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp</a>
-        {b.email && <a href={`mailto:${b.email}`} className="flex min-w-0 items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1.5 text-forest-900 hover:bg-forest-100"><Mail className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{b.email}</span></a>}
+        <a href={`tel:+${digits}`} className="flex items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1.5 text-forest-900 hover:bg-forest-100"><Phone className="h-3.5 w-3.5" /> {b.phone}</a>
+        <a href={`https://wa.me/${digits}?text=${encodeURIComponent(reply)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full bg-[#e7f8ee] px-3 py-1.5 text-[#17703d] hover:bg-[#d4f2e1]"><WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp</a>
       </div>
 
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
         <Detail icon={BedDouble} k="Rooms" v={(b.rooms || []).map((id) => roomById(id)?.name ?? id).join(', ')} />
-        <Detail icon={Users} k="Guests" v={b.guests} />
-        <Detail icon={Footprints} k="Trekking" v={b.plan === 'both' ? 'Yes' : 'No'} />
-        <Detail icon={Flame} k="Campfire" v={b.campfire ? 'Yes' : 'No'} />
+        <Detail icon={Users} k="Guests" v={`${b.guests} (${describeGuests(b.adults, b.childAges)})${charged ? ` · ${charged} above ${kidsPolicy.chargeAboveAge} years, extra charge` : ''}`} />
+        {addOns.trekking && <Detail icon={Footprints} k="Trekking" v={b.plan === 'both' ? 'Yes' : 'No'} />}
+        {addOns.campfire && <Detail icon={Flame} k="Campfire" v={b.campfire ? 'Yes' : 'No'} />}
         <Detail icon={Utensils} k="Meals" v={describeMeals(b.meals) || 'None'} />
-        {b.notes && <Detail k="Notes" v={b.notes} />}
+        <Detail icon={MessageSquareText} k="Requests" v={b.requests.join(', ') || 'None'} />
         {b.estimatedTotal > 0 && <Detail k="Estimate" v={inr(b.estimatedTotal)} />}
         {b.status === 'cancelled' && (reasonLabel || b.cancelNote) && (
           <Detail k="Cancelled" v={[reasonLabel, b.cancelNote].filter(Boolean).join(' — ')} />
         )}
       </dl>
-      <p className="mt-3 text-[11px] text-charcoal/45">
-        Booked {b.createdAt ? b.createdAt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—'} via {b.source === 'assistant' ? 'WhatsApp assistant' : 'booking form'} · ID {b.id}
+      <p className="mt-3 text-xs text-charcoal/60">
+        Received {b.createdAt ? b.createdAt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—'} via {b.source === 'assistant' ? 'WhatsApp assistant' : 'website form'}
       </p>
 
       {err && <p role="alert" className="mt-2 text-xs text-red-600">{err}</p>}
@@ -396,7 +493,7 @@ function BookingCard({ b }) {
             ))}
           </div>
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="Note (optional), e.g. called, no answer"
-            className="mt-3 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-red-300" />
+            className="mt-3 w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm outline-none focus:border-red-400" />
           <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={() => act('cancel')} disabled={!!busy} className="flex items-center gap-1.5 rounded-full bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-60">
               {busy === 'cancel' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />} Cancel booking & free dates

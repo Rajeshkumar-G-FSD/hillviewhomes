@@ -28,9 +28,9 @@ export const property = {
 
 /* ── Contact ──────────────────────────────────────────────────────────────── */
 export const contact = {
-  phone: '+91 99723 00698',
+  phone: '+91 861 038 1615',
   /** WhatsApp number, digits only with country code */
-  whatsapp: '919972300698',
+  whatsapp: '918610381615',
   email: '',
   instagram: '',
   facebook: '',
@@ -59,12 +59,20 @@ export const seo = {
     'Hillview Homes, Coonoor: 3 sharing rooms and 2 sharing family rooms with terrace views over the tea estates of the Nilgiris. Book directly on WhatsApp.',
 };
 
-/* ── Firebase (optional) ──────────────────────────────────────────────────────
- *  null → no live availability calendar and no /admin page: guests choose any
- *  dates and send the enquiry on WhatsApp. To switch these on, create a Firebase
- *  project for Hillview Homes and paste its web config here (see README.md).
+/* ── Firebase ─────────────────────────────────────────────────────────────────
+ *  Live availability calendar, saved bookings and the /admin page. These keys are
+ *  meant to be public; access is controlled by firestore.rules, which must be
+ *  published in the Firebase console (see README.md).
+ *  Set to null to switch Firebase off: enquiries then only go to WhatsApp.
  */
-export const firebaseConfig = null;
+export const firebaseConfig = {
+  apiKey: 'AIzaSyAxXStGOwn4RVe-85UfN8FczYmkIGJGf0c',
+  authDomain: 'hillviewhomes-25e7b.firebaseapp.com',
+  projectId: 'hillviewhomes-25e7b',
+  storageBucket: 'hillviewhomes-25e7b.firebasestorage.app',
+  messagingSenderId: '921275179447',
+  appId: '1:921275179447:web:f5f3589e23983ba173c832',
+};
 
 /* ── Amenities & services ─────────────────────────────────────────────────────
  *  Icons are names listed in src/data/amenityIcons.js (add more there)
@@ -132,8 +140,8 @@ export const bookableRooms = roomCategories.flatMap((c) =>
  *  estimate; while null, the assistant says the charge is confirmed on WhatsApp.
  */
 export const kidsPolicy = { adultFromAge: 12, chargeAboveAge: 8, chargePerNight: null };
-/** checkOut: e.g. '11 AM'; '' → "confirmed on WhatsApp". */
-export const stayTimes = { checkIn: 'open 24 hours', checkOut: '' };
+/** Keep in step with the first house rule in `terms`. */
+export const stayTimes = { checkIn: 'from 12:00 PM', checkOut: 'by 11:00 AM' };
 /** Tick-box requests in the assistant. They are passed on to you, not promised to the guest. */
 export const specialRequests = ['Campfire / Bonfire', 'Barbecue', 'Kids meals', 'Early check-in', 'Late check-out', 'Extra bed',
   'Celebration / Birthday', 'Photo session', 'Luggage assistance', 'Smoking room'];
@@ -142,7 +150,6 @@ export const specialRequests = ['Campfire / Bonfire', 'Barbecue', 'Kids meals', 
  *  trekking: { name: 'Trekking', price: 500, per: 'person' }
  *  campfire: { name: 'Campfire', price: 999, per: 'group' }
  *  meals:    [{ id: 'breakfast', name: 'Breakfast', icon: 'Coffee', menus: [{ items: ['…'] }] }]
- *  terms.items: [{ title: 'Cancellation', text: '…' }] → guests must accept before sending
  */
 export const addOns = { trekking: null, campfire: null };
 /** Food menu: guests tick meals when booking; charges are confirmed on WhatsApp. */
@@ -162,11 +169,20 @@ export const meals = [
   ] },
 ];
 export const mealsNote = 'Menu items change based on the date of your stay.';
+/** House rules: guests must agree to these before an enquiry is sent. [] → no popup. */
 export const terms = {
-  title: 'Terms and Conditions',
-  intro: 'Please note the following booking terms of Hillview Homes:',
-  items: [],
-  closing: 'Thank you for choosing Hillview Homes. We look forward to hosting you!',
+  title: 'Before you send — house rules',
+  items: [
+    'Check-in is from 12:00 PM and check-out is by 11:00 AM.',
+    'Every adult guest must show a valid government photo ID (Aadhaar, passport, driving licence or voter ID) at check-in.',
+    'Pets are not allowed.',
+    'Children above 8 years are charged.',
+    'Room tariffs are per room, per night, and do not include breakfast.',
+    'This is an enquiry, not an instant booking. Your stay is confirmed only after our team replies on WhatsApp with availability and the final tariff.',
+    'Please keep noise low in the evenings out of respect for other guests and the neighbourhood.',
+    'Guests are responsible for any damage to the rooms or property during their stay.',
+    'Meals are cooked fresh to order. Food orders use a separate number: +91 93446 30423.',
+  ],
 };
 
 /* ── Room cards ───────────────────────────────────────────────────────────────

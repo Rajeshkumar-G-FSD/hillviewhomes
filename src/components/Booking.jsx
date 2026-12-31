@@ -1,167 +1,108 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Loader2, Mail, MessageCircle, Minus, Phone, Plus, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, MessageCircle, Phone, Plus } from 'lucide-react';
 import Picture from './Picture.jsx';
 import Reveal from './Reveal.jsx';
 import { Fold, Heading, Subtitle } from './AnimatedText.jsx';
 import WhatsAppIcon from './WhatsAppIcon.jsx';
-import MealPicker from './MealPicker.jsx';
 import AvailabilityCalendar from './AvailabilityCalendar.jsx';
-import RoomPicker from './RoomPicker.jsx';
 import TermsModal from './TermsModal.jsx';
-import { addOns, bookableRooms, contact, firebaseConfig, meals } from '../data/siteConfig.js';
+import { AgeFields, CountrySelect, DateBox, GuestSteppers, MEALS_NOTE, MealTicks, Pill, Pills, REQUESTS_NOTE, RequestTicks, RoomTicks } from './BookingFields.jsx';
+import { addOns, contact, kidsPolicy, meals } from '../data/siteConfig.js';
 import { submitBooking } from '../lib/submitBooking.js';
-import { NAME_ERROR, PHONE_DIGITS, PHONE_ERROR, PHONE_LETTERS_ERROR, PHONE_MAX_ERROR, TRANSIENT_WARNINGS, cleanName, cleanPhone, isValidName, isValidPhone, defaultEnquiry, fullAddress, nameHasInvalid, telUrl, whatsappUrl } from '../data/helpers.js';
-import { PLANS, addOnUnit, buildBookingMessage, calcQuote, fmtDate, hasTerms, inr, nightsBetween, openAssistant, unitForRoom } from '../data/booking.js';
+import { cleanLocalNumber, countryByIso, localNumberError } from '../data/countryCodes.js';
+import { NAME_ERROR, TRANSIENT_WARNINGS, cleanName, isValidName, defaultEnquiry, fullAddress, nameHasInvalid, telUrl, whatsappUrl } from '../data/helpers.js';
+import {
+  EMPTY_BOOKING, PLANS, addOnUnit, buildBookingMessage, calcQuote, chargedKids, hasTerms, inr, nightsBetween, nightsText,
+  openAssistant, toBooking, unitForRoom,
+} from '../data/booking.js';
 
+const { adultFromAge, chargeAboveAge, chargePerNight } = kidsPolicy;
 
-const MAX_GUESTS = 30;
-const initial = {
-  name: '', mobile: '', email: '', checkIn: '', checkOut: '',
-  rooms: [], guests: 2, plan: 'room', campfire: false, meals: [], requests: '',
-};
-
+/** The website booking form: the same questions as the WhatsApp assistant, on one page. */
 export default function Booking({ selectedRoom }) {
-  const [form, setForm] = useState(initial);
+  const [data, setData] = useState(EMPTY_BOOKING);
   const [errors, setErrors] = useState({});
+  const [ownRequest, setOwnRequest] = useState('');
   const [notice, setNotice] = useState(null);
   const [sending, setSending] = useState(false);
-  // Terms popup before sending: 'whatsapp' | 'email' | 'view' (read only) | null
-  const [terms, setTerms] = useState(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const formRef = useRef(null);
 
   // "Check Availability" on a room card selects that room
   useEffect(() => {
     const unit = unitForRoom(selectedRoom);
     if (!unit) return;
-    setForm((f) => ({ ...f, rooms: f.rooms.includes(unit) ? f.rooms : [...f.rooms, unit] }));
+    // New room, so the dates are chosen again from its own free dates
+    setData((d) => (d.rooms.includes(unit) ? d : { ...d, rooms: [...d.rooms, unit], checkIn: '', checkOut: '' }));
   }, [selectedRoom]);
 
-  const nights = nightsBetween(form.checkIn, form.checkOut);
-  const quote = calcQuote({ rooms: form.rooms, guests: form.guests, nights, plan: form.plan, campfire: form.campfire });
-
-  const setRooms = (update) => {
-    setForm((f) => ({ ...f, rooms: update(f.rooms) }));
-    setErrors((er) => ({ ...er, rooms: undefined }));
-  };
-  const setDates = ({ checkIn, checkOut }) => {
-    setForm((f) => ({ ...f, checkIn, checkOut }));
-    setErrors((er) => ({ ...er, checkIn: undefined, checkOut: undefined }));
-  };
-
-  const set = (k) => (e) => {
-    let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    // Name: letters only. Mobile: digits only, max 10. Blocked characters show a warning.
-    if (k === 'name' || k === 'mobile') {
-      let next, warning;
-      if (k === 'name') {
-        next = cleanName(v);
-        warning = nameHasInvalid(v) ? NAME_ERROR : undefined;
-      } else {
-        const typedExtra = v.replace(/\D/g, '').length > PHONE_DIGITS && form.mobile.length === PHONE_DIGITS;
-        next = typedExtra ? form.mobile : cleanPhone(v);
-        warning = /[^\d\s+()-]/.test(v) ? PHONE_LETTERS_ERROR : typedExtra ? PHONE_MAX_ERROR : undefined;
-      }
-      setForm((f) => ({ ...f, [k]: next }));
-      // keep a showing warning until it fades; replace any submit error
-      setErrors((er) => ({ ...er, [k]: warning ?? (TRANSIENT_WARNINGS.has(er[k]) ? er[k] : undefined) }));
-      return;
-    }
-    setForm((f) => {
-      const next = { ...f, [k]: v };
-      return next;
-    });
-    setErrors((er) => ({ ...er, [k]: undefined }));
+  const set = (patch) => {
+    setData((d) => ({ ...d, ...patch }));
+    setErrors((er) => Object.fromEntries(Object.entries(er).filter(([k]) => !(k in patch))));
   };
 
   // Typing warnings fade after 3 seconds
   useEffect(() => {
-    const keys = ['name', 'mobile'].filter((k) => TRANSIENT_WARNINGS.has(errors[k]));
-    if (!keys.length) return undefined;
-    const t = setTimeout(() => setErrors((er) => {
-      const next = { ...er };
-      keys.forEach((k) => { if (TRANSIENT_WARNINGS.has(next[k])) next[k] = undefined; });
-      return next;
-    }), 3000);
+    if (!TRANSIENT_WARNINGS.has(errors.name)) return undefined;
+    const t = setTimeout(() => setErrors((er) => ({ ...er, name: undefined })), 3000);
     return () => clearTimeout(t);
-  }, [errors.name, errors.mobile]);
+  }, [errors.name]);
+
+  const nights = nightsBetween(data.checkIn, data.checkOut);
+  const quote = calcQuote({ ...data, nights });
 
   const validate = () => {
     const e = {};
-    if (!form.name.trim()) e.name = 'Please enter your name';
-    else if (!isValidName(form.name)) e.name = NAME_ERROR;
-    if (!form.mobile) e.mobile = 'Please enter your mobile number';
-    else if (!isValidPhone(form.mobile)) e.mobile = `${PHONE_ERROR} You entered ${form.mobile.length}.`;
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'Please enter a valid email';
-    if (!form.rooms.length) e.rooms = 'Please choose at least one room';
-    if (!form.checkIn) e.checkIn = 'Please choose your check-in date on the calendar';
-    else if (!form.checkOut) e.checkIn = 'Please choose your check-out date on the calendar';
+    if (!data.name.trim()) e.name = 'Please enter your name';
+    else if (!isValidName(data.name)) e.name = NAME_ERROR;
+    const phoneError = data.phone ? localNumberError(data.phone, countryByIso(data.country)) : 'Please enter your WhatsApp number';
+    if (phoneError) e.phone = phoneError;
+    if (!data.rooms.length) e.rooms = 'Please choose at least one room';
+    if (data.childAges.includes(null)) e.childAges = "Please choose each child's age";
+    if (!data.checkIn) e.checkIn = 'Please choose your check-in date on the calendar';
+    else if (!data.checkOut) e.checkIn = 'Please choose your check-out date on the calendar';
     setErrors(e);
-    return Object.keys(e).length === 0;
+    if (Object.keys(e).length) {
+      requestAnimationFrame(() => formRef.current?.querySelector('[role=alert]')?.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      return false;
+    }
+    return true;
   };
 
-  const message = () => buildBookingMessage({
-    name: form.name, phone: form.mobile, email: form.email, plan: form.plan,
-    rooms: form.rooms, guests: form.guests,
-    checkIn: form.checkIn, checkOut: form.checkOut,
-    campfire: form.campfire, meals: form.meals, notes: form.requests,
-  });
+  const addRequest = () => {
+    const v = ownRequest.trim();
+    if (v) setData((d) => ({ ...d, requests: d.requests.includes(v) ? d.requests : [...d.requests, v] }));
+    setOwnRequest('');
+  };
 
-  // Submit → check the form → show the terms; sending happens after "Agree"
-  const submitWhatsApp = (e) => {
+  // Submit → check the form → house rules → save and open WhatsApp
+  const submit = (e) => {
     e.preventDefault();
     if (sending || !validate()) return;
-    if (hasTerms) setTerms('whatsapp');
-    else sendWhatsApp();
+    if (ownRequest.trim()) addRequest(); // typed but not added yet
+    if (hasTerms) setRulesOpen(true);
+    else send();
   };
 
-  const acceptTerms = () => {
-    const action = terms;
-    setTerms(null);
-    if (action === 'email') sendEmail();
-    else sendWhatsApp();
-  };
-
-  const sendWhatsApp = async () => {
-    const url = whatsappUrl(message());
-    if (url) {
-      setSending(true);
-      setNotice(null);
-      const res = await submitBooking({
-        url,
-        booking: {
-          name: form.name, phone: form.mobile, email: form.email, rooms: form.rooms,
-          checkIn: form.checkIn, checkOut: form.checkOut, guests: form.guests, plan: form.plan,
-          campfire: form.campfire, meals: form.meals, notes: form.requests, total: quote.total, source: 'form',
-        },
-      });
-      setSending(false);
-      if (!res.ok) {
-        setForm((f) => ({ ...f, checkOut: '' }));
-        setNotice(`Sorry, ${res.taken} was just booked by someone else. Please choose other dates or rooms.`);
-      } else if (res.saved) {
-        setNotice({ ok: true, text: 'Your dates are reserved for you. Send the WhatsApp message and we will confirm your booking.' });
-        setForm((f) => ({ ...initial, name: f.name, mobile: f.mobile, email: f.email }));
-      } else if (!firebaseConfig) {
-        setNotice({ ok: true, text: 'WhatsApp is open with your booking details. Tap send there and we will reply with availability and price.' });
-      }
+  const send = async () => {
+    setRulesOpen(false);
+    const booking = toBooking(data, 'form');
+    setSending(true);
+    setNotice(null);
+    const res = await submitBooking({ url: whatsappUrl(buildBookingMessage(booking)), booking });
+    setSending(false);
+    if (!res.ok) {
+      setData((d) => ({ ...d, checkIn: '', checkOut: '' }));
+      return setNotice(`Sorry, ${res.taken} has just been taken. Please choose other dates or rooms.`);
     }
-    else if (contact.email) sendEmail();
-    else if (contact.phone) setNotice(`WhatsApp enquiries are coming soon. Please call us on ${contact.phone} to book.`);
-    else setNotice('Online enquiries will be available soon. The contact number has not been configured yet.');
+    setNotice({ ok: true, text: res.saved
+      ? "We've received your enquiry and are holding your dates. Tap send in WhatsApp and we'll confirm your stay shortly."
+      : 'WhatsApp is open with your booking details. Tap send there and we will reply with availability and price.' });
+    if (res.saved) setData((d) => ({ ...EMPTY_BOOKING, name: d.name, country: d.country, phone: d.phone }));
+    return undefined;
   };
 
-  const sendEmail = () => {
-    if (!validate()) return;
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(`Booking enquiry: ${form.name}`)}&body=${encodeURIComponent(message().replace(/[*_]/g, ''))}`;
-  };
-
-  const field = (k, label, props = {}) => (
-    <div className={props.wrap ?? ''}>
-      <label htmlFor={k} className="label">{label}</label>
-      <input id={k} value={form[k]} onChange={set(k)} className={`field ${errors[k] ? 'border-red-400' : ''}`} aria-invalid={Boolean(errors[k])} {...props.input} />
-      {errors[k] && <p role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-600"><AlertCircle className="h-3.5 w-3.5 shrink-0" />{errors[k]}</p>}
-    </div>
-  );
   return (
     <section id="booking" className="section-y relative overflow-hidden bg-forest-950">
       <div className="absolute inset-0 opacity-30">
@@ -193,159 +134,130 @@ export default function Booking({ selectedRoom }) {
                 <span>WhatsApp {contact.phone}<span className="mt-1 block text-sm leading-relaxed text-white/60">{fullAddress()}</span></span>
               </a>
             )}
-            {contact.email && (
-              <a href={`mailto:${contact.email}`} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-white transition hover:bg-white/10">
-                <Mail className="h-5 w-5 text-forest-300" /> <span>{contact.email}</span>
-              </a>
-            )}
           </Reveal>
         </div>
 
         <Reveal delay={0.1} className="min-w-0 lg:col-span-3">
-          <form onSubmit={submitWhatsApp} noValidate className="rounded-[2rem] bg-ivory p-6 shadow-2xl sm:p-10">
-            {/* Package (only when there is more than one) */}
-            {PLANS.length > 1 && (
-            <fieldset className="mb-6">
-              <legend className="label">What would you like to book?</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {PLANS.map((p) => (
-                  <label key={p.id} className={`cursor-pointer rounded-xl border px-3 py-3 text-center text-sm font-medium transition ${
-                    form.plan === p.id ? 'border-forest-700 bg-forest-800 text-white' : 'border-forest-900/15 bg-white text-charcoal/75 hover:border-forest-600'}`}>
-                    <input type="radio" name="plan" value={p.id} checked={form.plan === p.id} onChange={set('plan')} className="sr-only" />
-                    {p.label}
-                    {p.id !== 'room' && addOns.trekking?.price ? <span className="mt-0.5 block text-[11px] opacity-70">+{inr(addOns.trekking.price)}/person</span> : null}
-                  </label>
-                ))}
+          <form ref={formRef} onSubmit={submit} noValidate className="space-y-8 rounded-[2rem] bg-ivory p-5 shadow-2xl sm:p-10">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="name" className="label">Your name</label>
+                <input id="name" value={data.name} maxLength={60} autoComplete="name" placeholder="Your full name" aria-invalid={Boolean(errors.name)}
+                  onChange={(e) => { set({ name: cleanName(e.target.value) }); if (nameHasInvalid(e.target.value)) setErrors((er) => ({ ...er, name: NAME_ERROR })); }}
+                  className={`w-full rounded-full border bg-white px-4 py-2.5 text-base text-charcoal outline-none placeholder:text-charcoal/50 focus:border-forest-800 sm:text-sm ${errors.name ? 'border-red-400' : 'border-forest-900/15'}`} />
+                <FieldError text={errors.name} />
               </div>
-            </fieldset>
-            )}
-
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {field('name', 'Guest name', { input: { autoComplete: 'name', placeholder: 'Your full name', maxLength: 60 } })}
-              {field('mobile', 'Mobile number', { input: { type: 'tel', autoComplete: 'tel-national', inputMode: 'numeric', pattern: '[0-9]{10}', placeholder: '10-digit mobile number' } })}
-              {field('email', 'Email address', { wrap: 'sm:col-span-2', input: { type: 'email', autoComplete: 'email', placeholder: 'you@example.com (optional)' } })}
-              <div className="sm:col-span-2">
-                <p className="label">Choose your rooms <span className="normal-case tracking-normal text-charcoal/45">(one or more)</span></p>
-                <RoomPicker value={form.rooms} onChange={setRooms} checkIn={form.checkIn} checkOut={form.checkOut} />
-                {errors.rooms && <p role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-600"><AlertCircle className="h-3.5 w-3.5 shrink-0" />{errors.rooms}</p>}
-              </div>
-              {form.rooms.length > 0 && (
-                <div className="sm:col-span-2">
-                  <p className="label">Check-in & check-out</p>
-                  <AvailabilityCalendar rooms={form.rooms} checkIn={form.checkIn} checkOut={form.checkOut} onChange={setDates} />
-                  {form.checkIn && (
-                    <p className="mt-2 text-sm text-charcoal/70">
-                      Check-in <b>{fmtDate(form.checkIn)}</b>{form.checkOut && <> · Check-out <b>{fmtDate(form.checkOut)}</b> · {nights} night{nights > 1 ? 's' : ''}</>}
-                    </p>
-                  )}
-                  {errors.checkIn && <p role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-600"><AlertCircle className="h-3.5 w-3.5 shrink-0" />{errors.checkIn}</p>}
+              <div>
+                <label htmlFor="mobile" className="label">WhatsApp number</label>
+                <div className={`flex items-center rounded-full border bg-white focus-within:border-forest-800 ${errors.phone ? 'border-red-400' : 'border-forest-900/15'}`}>
+                  <CountrySelect iso={data.country} number={data.phone} onChange={(country, phone) => set({ country, phone })} />
+                  <input id="mobile" type="tel" inputMode="numeric" autoComplete="tel-national" value={data.phone} placeholder="WhatsApp number" aria-invalid={Boolean(errors.phone)}
+                    onChange={(e) => set({ phone: cleanLocalNumber(e.target.value, countryByIso(data.country)) })}
+                    className="min-w-0 flex-1 rounded-r-full bg-transparent px-4 py-2.5 text-base text-charcoal outline-none placeholder:text-charcoal/50 sm:text-sm" />
                 </div>
-              )}
-              <div className="sm:col-span-2">
-                <label htmlFor="guests" className="label">Number of guests</label>
-                <select id="guests" value={form.guests} onChange={set('guests')} className="field">
-                  {Array.from({ length: MAX_GUESTS }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-                <p className="mt-1 text-xs text-charcoal/55">Children count as guests.</p>
-              </div>
-              {addOns.campfire && (
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-forest-900/15 bg-white px-4 py-3 text-sm sm:col-span-2">
-                <input type="checkbox" checked={form.campfire} onChange={set('campfire')} className="h-4 w-4 accent-forest-700" />
-                <span>Add a campfire evening <span className="text-charcoal/55">(+{inr(addOns.campfire.price)} {addOnUnit(addOns.campfire)})</span></span>
-              </label>
-              )}
-              {/* Same as choosing "Room + Trekking" above; the two stay in sync */}
-              {addOns.trekking && (
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-forest-900/15 bg-white px-4 py-3 text-sm sm:col-span-2">
-                <input type="checkbox" checked={form.plan === 'both'}
-                  onChange={(e) => setForm((f) => ({ ...f, plan: e.target.checked ? 'both' : 'room' }))}
-                  className="h-4 w-4 accent-forest-700" />
-                <span>
-                  Add guided trekking <span className="text-charcoal/55">
-                    ({addOns.trekking.price ? `+${inr(addOns.trekking.price)} ${addOnUnit(addOns.trekking)}` : 'tea-estate trails around Coonoor'})
-                  </span>
-                </span>
-              </label>
-              )}
-              {meals.length > 0 && (
-              <fieldset className="sm:col-span-2">
-                <legend className="label">Meals <span className="normal-case tracking-normal text-charcoal/45">(optional, tick the meals you'd like)</span></legend>
-                <MealPicker value={form.meals} onChange={(picked) => setForm((f) => ({ ...f, meals: picked }))} />
-              </fieldset>
-              )}
-              <div className="sm:col-span-2">
-                <label htmlFor="requests" className="label">Special requests</label>
-                <textarea id="requests" rows={3} value={form.requests} onChange={set('requests')} className="field resize-none"
-                  placeholder="Arrival time, questions, anything we should know…" />
+                <FieldError text={errors.phone} />
               </div>
             </div>
 
-            {/* Live price estimate, once room prices are set in siteConfig.js */}
-            {bookableRooms.some((x) => x.price != null) ? (
-            <div className="mt-6 rounded-2xl bg-forest-50 p-5">
-              <div className="flex items-baseline justify-between gap-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-forest-700">Estimated price</p>
-                <p className="font-display text-3xl font-medium text-forest-900 tabular-nums">{quote.total ? inr(quote.total) : '–'}</p>
+            {PLANS.length > 1 && (
+              <Question title="What would you like to book?">
+                <Pills>{PLANS.map((p) => <Pill key={p.id} main={data.plan === p.id} aria-pressed={data.plan === p.id} onClick={() => set({ plan: p.id })}>{p.label}</Pill>)}</Pills>
+              </Question>
+            )}
+
+            <Question title="Which room would you like?" hint="You can pick more than one." error={errors.rooms}>
+              <RoomTicks wide data={data} setData={(update) => { setData(update); setErrors((er) => ({ ...er, rooms: undefined })); }} />
+            </Question>
+
+            <Question title="What occupancy do you need?" hint={`Kids are children below ${adultFromAge} years; from ${adultFromAge} years they count as adults. Tariffs are per room, per night, without breakfast.`}>
+              <GuestSteppers data={data} set={set} />
+            </Question>
+
+            {data.kids > 0 && (
+              <Question title={data.kids > 1 ? 'How old are the children?' : 'How old is the child?'} error={errors.childAges}
+                hint={`Children above ${chargeAboveAge} years are charged extra${chargePerNight ? `: ${inr(chargePerNight)} per child, per night.` : ". We'll confirm the charge on WhatsApp."}`}>
+                <AgeFields data={data} set={set} />
+              </Question>
+            )}
+
+            <Question title="When would you like to stay?" error={errors.checkIn}>
+              <div className="grid grid-cols-2 gap-2">
+                <DateBox label="Check-in" value={data.checkIn} active={!data.checkIn} />
+                <DateBox label={nights ? `Check-out · ${nightsText(nights)}` : 'Check-out'} value={data.checkOut} active={Boolean(data.checkIn && !data.checkOut)} />
               </div>
-              {quote.lines.length > 0 ? (
-                <ul className="mt-3 space-y-1 border-t border-forest-900/10 pt-3 text-sm">
-                  {quote.lines.map((l) => (
-                    <li key={l.label} className="flex justify-between gap-4 text-charcoal/70">
-                      <span>{l.label} <span className="text-charcoal/45">· {l.detail}</span></span>
-                      <span className="shrink-0 tabular-nums">{inr(l.amount)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-sm text-charcoal/55">Choose rooms and your dates to see the price.</p>
-              )}
-              <p className="mt-3 text-[11px] text-charcoal/50">
-                Room rates are per room per night.
-                Final price is confirmed on WhatsApp.
-              </p>
-            </div>
-            ) : (
-              <p className="mt-6 rounded-2xl bg-forest-50 p-5 text-sm text-forest-900">We'll reply on WhatsApp with the price for your rooms and dates.</p>
+              <AvailabilityCalendar rooms={data.rooms} checkIn={data.checkIn} checkOut={data.checkOut} onChange={set} />
+            </Question>
+
+            {meals.length > 0 && (
+              <Question title="Would you like meals from our in-house kitchen?" hint={MEALS_NOTE}>
+                <MealTicks data={data} setData={setData} />
+              </Question>
             )}
 
-            <AnimatePresence>
-              {notice && (
-                <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                  role="status" className={`mt-5 flex items-start gap-2 rounded-xl p-3 text-sm ${notice.ok ? 'bg-forest-50 text-forest-900' : 'bg-amber-50 text-amber-900'}`}>
-                  {notice.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} {notice.text ?? notice}
-                </motion.p>
-              )}
-            </AnimatePresence>
-
-            {hasTerms && (
-            <p className="mt-6 text-xs text-charcoal/60">
-              By sending, you agree to our{' '}
-              <button type="button" onClick={() => setTerms('view')} className="font-semibold text-forest-800 underline underline-offset-2 hover:text-forest-950">
-                Terms and Conditions
-              </button>.
-            </p>
+            {addOns.campfire && (
+              <Question title="Would you like to add a campfire evening?" hint={`${inr(addOns.campfire.price)} ${addOnUnit(addOns.campfire)}`}>
+                <Pills>{[['Yes, add a campfire', true], ['No, thanks', false]].map(([l, v]) => <Pill key={l} main={data.campfire === v} aria-pressed={data.campfire === v} onClick={() => set({ campfire: v })}>{l}</Pill>)}</Pills>
+              </Question>
             )}
 
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <button type="submit" disabled={sending} className="btn-whatsapp flex-1 py-3.5 disabled:opacity-70">
+            <Question title="Any special requests?" hint={REQUESTS_NOTE}>
+              <RequestTicks data={data} setData={setData} />
+              <div className="flex gap-2">
+                <input value={ownRequest} onChange={(e) => setOwnRequest(e.target.value)} maxLength={200} aria-label="Your own request" placeholder="Type your own request…"
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addRequest(); } }}
+                  className="min-w-0 flex-1 rounded-full border border-forest-900/15 bg-white px-4 py-2.5 text-base text-charcoal outline-none placeholder:text-charcoal/50 focus:border-forest-800 sm:text-sm" />
+                <Pill disabled={!ownRequest.trim()} onClick={addRequest}><span className="flex items-center gap-1"><Plus className="h-4 w-4" /> Add</span></Pill>
+              </div>
+            </Question>
+
+            <div>
+              <div className="rounded-2xl bg-forest-50 p-5 text-sm text-forest-900">
+                {quote.lines.map((l) => (
+                  <p key={l.label} className="flex justify-between gap-4 py-0.5 text-charcoal/75">
+                    <span>{l.label} <span className="text-charcoal/60">· {l.detail}</span></span><span className="shrink-0 tabular-nums">{inr(l.amount)}</span>
+                  </p>
+                ))}
+                {quote.total > 0 && <p className="my-2 flex justify-between border-t border-forest-900/10 pt-2 text-base font-bold"><span>Estimated total</span><span className="tabular-nums">{inr(quote.total)}</span></p>}
+                <p>
+                  {quote.total > 0 ? "We'll confirm the final price on WhatsApp." : "We'll reply on WhatsApp with the price for your rooms and dates."}
+                  {chargedKids(data.childAges) > 0 && !chargePerNight && ` An extra charge applies for ${chargedKids(data.childAges)} child${chargedKids(data.childAges) > 1 ? 'ren' : ''} above ${chargeAboveAge} years.`}
+                </p>
+              </div>
+
+              <AnimatePresence>
+                {notice && (
+                  <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+                    role="status" className={`mt-4 flex items-start gap-2 rounded-2xl p-4 text-sm ${notice.ok ? 'bg-forest-100 text-forest-900' : 'bg-amber-50 text-amber-900'}`}>
+                    {notice.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />} {notice.text ?? notice}
+                  </motion.p>
+                )}
+              </AnimatePresence>
+
+              <button type="submit" disabled={sending} className="btn-whatsapp mt-4 w-full py-3.5 disabled:opacity-70">
                 {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <WhatsAppIcon className="h-5 w-5" />}
-                {sending ? 'Reserving your dates…' : 'Send booking on WhatsApp'}
+                {sending ? 'Sending…' : 'Send on WhatsApp'}
               </button>
-              {contact.email && (
-                <button type="button" onClick={() => validate() && (hasTerms ? setTerms('email') : sendEmail())} className="btn-outline py-3.5"><Send className="h-4 w-4" /> Email instead</button>
-              )}
+              <p className="mt-3 text-center text-xs text-charcoal/60">This is an enquiry, not a confirmed booking. {hasTerms && 'You will see our house rules before it is sent.'}</p>
             </div>
-            <p className="mt-4 text-center text-xs text-charcoal/50">This is an enquiry, not a confirmed booking. We'll reply with availability.</p>
           </form>
         </Reveal>
-        <TermsModal
-          open={terms != null}
-          onClose={() => setTerms(null)}
-          onAccept={terms === 'view' ? undefined : acceptTerms}
-          acceptLabel={terms === 'email' ? 'Agree & send by email' : 'Agree & send on WhatsApp'}
-          acceptIcon={terms === 'email' ? Mail : WhatsAppIcon}
-        />
+        <TermsModal open={rulesOpen} onClose={() => setRulesOpen(false)} onAccept={send} />
       </div>
+    </section>
+  );
+}
+
+const FieldError = ({ text }) => (text ? <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-700"><AlertCircle className="h-3.5 w-3.5 shrink-0" />{text}</p> : null);
+
+function Question({ title, hint, error, children }) {
+  return (
+    <section className="space-y-3">
+      <div>
+        <h3 className="text-base font-semibold text-forest-900">{title}</h3>
+        {hint && <p className="mt-0.5 text-[13px] leading-relaxed text-charcoal/65">{hint}</p>}
+      </div>
+      {children}
+      <FieldError text={error} />
     </section>
   );
 }

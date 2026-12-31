@@ -31,25 +31,29 @@ service cloud.firestore {
         && isDate(request.resource.data.date)
         && id == request.resource.data.roomId + '_' + request.resource.data.date
         && shortText(request.resource.data.bookingId, 40)
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (request.resource.data.bookingId != 'admin' || isAdmin()); // 'admin' = blocked by the owner on /admin
       allow update: if false;
-      allow delete: if isAdmin(); // admin cancels a booking → its nights become free
+      allow delete: if isAdmin(); // cancelling a booking or unblocking a date frees its nights
     }
 
     // Guest details of each booking enquiry. Write-only for guests; only admins
     // (admin panel at /admin, or the owner in the console) can read them.
     match /bookings/{id} {
       allow create: if request.resource.data.keys().hasOnly([
-            'name', 'phone', 'email', 'rooms', 'checkIn', 'checkOut', 'guests', 'plan',
-            'campfire', 'meals', 'notes', 'estimatedTotal', 'source', 'status', 'createdAt'])
+            'name', 'phone', 'rooms', 'checkIn', 'checkOut', 'guests', 'adults', 'childAges', 'plan',
+            'campfire', 'meals', 'requests', 'estimatedTotal', 'source', 'status', 'createdAt'])
         && shortText(request.resource.data.name, 60) && request.resource.data.name.size() > 1
-        && request.resource.data.phone is string && request.resource.data.phone.matches('^([0-9]{10}|[+][0-9]{1,4} [0-9]{5,14})$')
-        && shortText(request.resource.data.email, 120)
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^[+][0-9]{1,4} [0-9]{5,14}$')
         && request.resource.data.rooms is list && request.resource.data.rooms.size() > 0 && request.resource.data.rooms.size() <= 12
         && isDate(request.resource.data.checkIn) && isDate(request.resource.data.checkOut)
         && request.resource.data.checkOut > request.resource.data.checkIn
         && request.resource.data.guests is int && request.resource.data.guests <= 60
-        && shortText(request.resource.data.notes, 1000)
+        && request.resource.data.adults is int && request.resource.data.adults > 0
+        && request.resource.data.childAges is list && request.resource.data.childAges.size() <= 10
+        && request.resource.data.meals is list && request.resource.data.meals.size() <= 10
+        && request.resource.data.requests is list && request.resource.data.requests.size() <= 30
+        && request.resource.data.source in ['assistant', 'form']
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == request.time;
       allow read: if isAdmin();

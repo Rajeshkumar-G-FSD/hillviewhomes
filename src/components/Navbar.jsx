@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, UserRoundCog, X } from 'lucide-react';
 import useScrolled from '../hooks/useScrolled.js';
 import useLockBody from '../hooks/useLockBody.js';
 import useActiveSection from '../hooks/useActiveSection.js';
-import { property } from '../data/siteConfig.js';
+import { firebaseConfig, property } from '../data/siteConfig.js';
 import Logo from './Logo.jsx';
 
 export const NAV_ITEMS = [
@@ -74,6 +74,12 @@ export default function Navbar({ page = 'home' }) {
             <a href={linkFor(page, 'booking')} className="btn hidden bg-white px-5 py-2.5 text-forest-900 hover:bg-forest-100 sm:inline-flex">
               Book Now
             </a>
+            {firebaseConfig && (
+              <a href={`${BASE}admin`} rel="nofollow" aria-label="Admin login" title="Admin login"
+                className="rounded-full p-2.5 text-white/80 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-white">
+                <UserRoundCog className="h-4.5 w-4.5" />
+              </a>
+            )}
             <button
               onClick={() => setOpen(true)}
               className="rounded-full p-2 text-white transition hover:bg-white/10 xl:hidden"

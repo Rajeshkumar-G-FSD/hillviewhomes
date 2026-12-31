@@ -60,7 +60,7 @@ export default function Footer({ page = 'home' }) {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <p>Coonoor · The Nilgiris · Tamil Nadu</p>
             {hasTerms && <button type="button" onClick={() => setTermsOpen(true)} className="inline-flex items-center gap-1.5 text-white/60 transition hover:text-white">
-              <ScrollText className="h-3.5 w-3.5" /> Terms & Conditions
+              <ScrollText className="h-3.5 w-3.5" /> House rules
             </button>}
             {firebaseConfig && <a href={`${import.meta.env.BASE_URL}admin`} rel="nofollow" className="inline-flex items-center gap-1.5 text-white/60 transition hover:text-white">
               <LockKeyhole className="h-3.5 w-3.5" /> Admin login

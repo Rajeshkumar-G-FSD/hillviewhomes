@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  AlertCircle, ArrowRight, BedDouble, CalendarCheck, Check, CheckCheck, ChevronDown, Clock, Headset, Loader2, MapPin, Minus, Pencil,
-  Phone, Plus, RotateCcw, SendHorizontal, Sparkles, UtensilsCrossed, X,
+  AlertCircle, ArrowRight, BedDouble, CalendarCheck, CheckCheck, Clock, Headset, Loader2, MapPin, Pencil,
+  Phone, RotateCcw, SendHorizontal, Sparkles, UtensilsCrossed, X,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
-import Picture from './Picture.jsx';
 import WhatsAppIcon from './WhatsAppIcon.jsx';
 import useKeyboard from '../hooks/useKeyboard.js';
 import AvailabilityCalendar from './AvailabilityCalendar.jsx';
 import TermsModal from './TermsModal.jsx';
+import {
+  AgeFields, CountrySelect, DateBox, GuestSteppers, MEALS_NOTE, MealTicks, Pill, Pills, REQUESTS_NOTE, RequestTicks, RoomTicks, ownRequests,
+} from './BookingFields.jsx';
 import { submitBooking } from '../lib/submitBooking.js';
-import { addOns, bookableRooms, firebaseConfig, kidsPolicy, meals, property, roomCategories, rooms as roomCards, specialRequests } from '../data/siteConfig.js';
-import { answerQuestion, answerTopic, menuText, menuTopics } from '../data/assistantAnswers.js';
-import { cleanLocalNumber, commonCountries, countries, countryByIso, localNumberError } from '../data/countryCodes.js';
+import { addOns, bookableRooms, firebaseConfig, kidsPolicy, meals, property } from '../data/siteConfig.js';
+import { answerQuestion, answerTopic, menuTopics } from '../data/assistantAnswers.js';
+import { cleanLocalNumber, countryByIso, localNumberError } from '../data/countryCodes.js';
 import { NAME_ERROR, TRANSIENT_WARNINGS, cleanName, isValidName, nameHasInvalid, telUrl, whatsappUrl } from '../data/helpers.js';
 import {
-  PLANS, PRICE_ON_REQUEST, addOnUnit, buildBookingMessage, calcQuote, chargedKids, describeGuests, describeMeals, describeRooms,
-  fmtDate, hasTerms, inr, nightsBetween, openAssistant, roomById,
+  EMPTY_BOOKING, PLANS, addOnUnit, bedsIn, buildBookingMessage, calcQuote, chargedKids, describeGuests, describeMeals, describeRooms,
+  fmtDate, fmtDay, fullPhone, hasTerms, inr, nightsBetween, nightsText, openAssistant, roomById, toBooking,
 } from '../data/booking.js';
 
 /*
@@ -52,19 +54,9 @@ const PLACEHOLDER = { menu: 'Tap an option, or ask a question…', name: 'Type y
 
 const ease = [0.22, 1, 0.36, 1];
 const TYPING_MS = 550;
-const MAX_GUESTS = 30;
-const MAX_KIDS = 10;
-const EMPTY = { name: '', country: 'IN', phone: '', plan: PLANS[0].id, rooms: [], adults: 2, kids: 0, childAges: [], checkIn: '', checkOut: '', meals: [], campfire: false, requests: [] };
 const MENU_ICONS = { BedDouble, UtensilsCrossed, Sparkles, MapPin, Clock, Headset };
 const LINK_ICONS = { whatsapp: WhatsAppIcon, phone: Phone, map: MapPin };
-/** Snacks last, as guests usually think of them after the main meals. */
-const chatMeals = [...meals].sort((a, b) => (a.id === 'snacks') - (b.id === 'snacks'));
-const requestOptions = specialRequests.filter((r) => !(addOns.campfire && /campfire/i.test(r)));
 const now = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
-const fullPhone = (d) => `+${countryByIso(d.country).dial} ${d.phone}`;
-const nightsText = (n) => `${n} night${n === 1 ? '' : 's'}`;
-const fmtDay = (iso) => new Date(`${iso}T00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-const toggled = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 let uid = 0;
 
 export default function BookingAssistant() {
@@ -73,7 +65,7 @@ export default function BookingAssistant() {
   const [messages, setMessages] = useState([]);
   const [step, setStep] = useState(null);
   const [typing, setTyping] = useState(false);
-  const [data, setData] = useState(EMPTY);
+  const [data, setData] = useState(EMPTY_BOOKING);
   const [editing, setEditing] = useState(false); // changing one answer from the summary
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
@@ -108,7 +100,7 @@ export default function BookingAssistant() {
     timers.current = [];
     const room = roomById(unitId);
     setMessages([]);
-    setData({ ...EMPTY, rooms: room ? [room.id] : [] });
+    setData({ ...EMPTY_BOOKING, rooms: room ? [room.id] : [] });
     setEditing(false);
     setInput('');
     setError('');
@@ -216,50 +208,36 @@ export default function BookingAssistant() {
     return ask(v, answerQuestion(v));
   };
 
-  const setKids = (n) => {
-    const kids = Math.max(0, Math.min(MAX_KIDS, n));
-    set({ kids, childAges: Array.from({ length: kids }, (_, i) => data.childAges[i] ?? null) });
-  };
-
-  const booking = { ...data, guests: data.adults + data.kids };
   const nights = nightsBetween(data.checkIn, data.checkOut);
-  const quote = calcQuote({ ...booking, nights });
+  const quote = calcQuote({ ...data, nights });
   const wa = whatsappUrl();
   const priced = data.rooms.length > 0 && data.rooms.every((id) => roomById(id)?.price != null);
-  const beds = data.rooms.reduce((n, id) => n + (roomById(id)?.sharing ?? 0), 0);
-  const country = countryByIso(data.country);
-  const overBeds = step === 'guests' && booking.guests > beds;
-  const ownRequests = data.requests.filter((r) => !requestOptions.includes(r));
+  const overBeds = step === 'guests' && data.adults + data.kids > bedsIn(data.rooms);
+  const ownCount = ownRequests(data.requests).length;
 
   // A note or tile just appeared above the Continue button: keep the button in view
   useEffect(() => {
-    if (overBeds || ownRequests.length) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [overBeds, ownRequests.length]);
+    if (overBeds || ownCount) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+  }, [overBeds, ownCount]);
 
   // "Send on WhatsApp" → terms popup (if any) → send
   const send = async () => {
     setTermsOpen(false);
     if (sending) return;
-    const payload = { ...booking, phone: fullPhone(data) };
-    const url = whatsappUrl(buildBookingMessage(payload));
+    const booking = toBooking(data, 'assistant');
+    const url = whatsappUrl(buildBookingMessage(booking));
     setSending(true);
-    const res = url
-      ? await submitBooking({ url, booking: {
-        ...payload, total: quote.total, source: 'assistant',
-        // The bookings database keeps these in the notes
-        notes: [describeGuests(data.adults, data.childAges), data.requests.length && `Requests: ${data.requests.join(', ')}`].filter(Boolean).join('. '),
-      } })
-      : { ok: true, saved: false };
+    const res = await submitBooking({ url, booking });
     setSending(false);
     userSay('Send on WhatsApp');
     if (!res.ok) {
       set({ checkIn: '', checkOut: '' });
       setEditing(true);
-      return botSay([`Sorry! ${res.taken} was just booked by someone else. 😔 Please choose other dates.`], 'checkin');
+      return botSay([`Sorry! ${res.taken} has just been taken. 😔 Please choose other dates.`], 'checkin');
     }
     botSay([
       !url ? 'WhatsApp is not available right now. Please call us to complete your booking.'
-        : res.saved ? "Your dates are reserved ✅ Opening WhatsApp… just tap send there and we'll confirm your booking shortly. Thank you! 🙏"
+        : res.saved ? "We've received your enquiry and are holding your dates ✅ Opening WhatsApp… just tap send there and we'll confirm your stay shortly. Thank you! 🙏"
         : "Opening WhatsApp… just tap send there and we'll confirm availability shortly. Thank you! 🙏",
     ], 'done');
   };
@@ -315,7 +293,7 @@ export default function BookingAssistant() {
             {/* Conversation */}
             <div ref={scrollRef} className="relative flex-1 space-y-2.5 overflow-y-auto px-3.5 py-4" aria-live="polite">
               <p className="mx-auto mb-3 w-fit rounded-full bg-forest-100/70 px-3 py-1.5 text-center text-[11px] text-forest-800">
-                Your details are only sent when you tap “Send on WhatsApp”.
+                Your details are only sent when you tap “Send on WhatsApp”.{firebaseConfig ? ' We then hold your dates until we confirm.' : ''}
               </p>
 
               {messages.map((m) => <Bubble key={m.id} msg={m} innerRef={m.id === lastBotId ? lastBotRef : undefined} />)}
@@ -349,22 +327,7 @@ export default function BookingAssistant() {
 
                   {step === 'room' && (
                     <>
-                      {roomCategories.map((c) => (
-                        <fieldset key={c.id} className="space-y-2">
-                          <legend className="mb-1.5 px-1 text-xs font-semibold text-forest-700">{c.name}</legend>
-                          {c.units.map((u) => (
-                            <Tick key={u.id} on={data.rooms.includes(u.id)} onToggle={() => { setData((d) => ({ ...d, rooms: toggled(d.rooms, u.id) })); }} className="py-2 pr-2">
-                              <span className="min-w-0 flex-1">
-                                <span className="block">{u.short}</span>
-                                <span className="block text-xs text-charcoal/60">{u.price != null ? `${inr(u.price)} per night` : PRICE_ON_REQUEST}</span>
-                              </span>
-                              <span className="h-13 w-18 shrink-0 overflow-hidden rounded-xl">
-                                <Picture name={roomCards.find((r) => r.unit === u.id)?.images[0] ?? c.image} alt="" sizes="80px" className="contents" imgClassName="h-full w-full object-cover" />
-                              </span>
-                            </Tick>
-                          ))}
-                        </fieldset>
-                      ))}
+                      <RoomTicks data={data} setData={setData} />
                       <Pills>
                         <Pill main disabled={!data.rooms.length} onClick={() => {
                           const ids = bookableRooms.map((r) => r.id).filter((id) => data.rooms.includes(id));
@@ -376,41 +339,14 @@ export default function BookingAssistant() {
 
                   {step === 'guests' && (
                     <>
-                      <div className="divide-y divide-forest-900/10 rounded-2xl border border-forest-900/15 bg-white px-4">
-                        <Stepper label="Adults" hint={`${adultFromAge} years and above`} value={data.adults} min={1} max={MAX_GUESTS} onChange={(adults) => set({ adults })} />
-                        <Stepper label="Kids" hint={`Below ${adultFromAge} years`} value={data.kids} min={0} max={MAX_KIDS} onChange={setKids} />
-                      </div>
-                      {booking.guests > beds && (
-                        <p className="rounded-2xl bg-amber-50 px-4 py-2.5 text-[13px] text-amber-900">
-                          {data.rooms.length > 1 ? 'Your rooms are' : 'Your room is'} for {beds} guests.{' '}
-                          {data.rooms.length < bookableRooms.length && (
-                            <><button type="button" className="font-semibold underline underline-offset-2" onClick={() => { userSay('Add another room'); botSay([ASK.room()], 'room'); }}>Add another room</button>, or continue and </>
-                          )}ask for an extra bed.
-                        </p>
-                      )}
+                      <GuestSteppers data={data} set={set} onAddRoom={() => { userSay('Add another room'); botSay([ASK.room()], 'room'); }} />
                       <Pills><Pill main onClick={() => answer(data.kids ? `${data.adults} adult${data.adults > 1 ? 's' : ''}, ${data.kids} kid${data.kids > 1 ? 's' : ''}` : describeGuests(data.adults))}>Continue</Pill></Pills>
                     </>
                   )}
 
                   {step === 'ages' && (
                     <>
-                      <div className="divide-y divide-forest-900/10 rounded-2xl border border-forest-900/15 bg-white px-4">
-                        {data.childAges.map((age, i) => (
-                          <label key={i} className="flex items-center gap-3 py-3 text-sm font-medium text-forest-900">
-                            <span className="flex-1">{data.kids > 1 ? `Child ${i + 1}` : 'Age'}</span>
-                            {age > chargeAboveAge && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-900">Extra charge</span>}
-                            <span className="relative">
-                              <select value={age ?? ''} onChange={(e) => set({ childAges: data.childAges.map((a, j) => (j === i ? Number(e.target.value) : a)) })}
-                                aria-label={`Age of child ${i + 1}`}
-                                className="appearance-none rounded-full border border-forest-900/20 bg-white py-2 pr-9 pl-4 text-base text-forest-900 outline-none focus:border-forest-800 sm:text-sm">
-                                <option value="" disabled>Choose age</option>
-                                {Array.from({ length: adultFromAge }, (_, a) => <option key={a} value={a}>{a === 0 ? 'Under 1' : a === 1 ? '1 year' : `${a} years`}</option>)}
-                              </select>
-                              <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-charcoal/50" />
-                            </span>
-                          </label>
-                        ))}
-                      </div>
+                      <AgeFields data={data} set={set} />
                       <Pills><Pill main disabled={data.childAges.includes(null)} onClick={() => answer(describeGuests(data.adults, data.childAges))}>Continue</Pill></Pills>
                     </>
                   )}
@@ -431,17 +367,12 @@ export default function BookingAssistant() {
 
                   {step === 'meals' && (
                     <>
-                      <FoodMenu />
-                      <div className="grid grid-cols-2 gap-2">
-                        {chatMeals.map((m) => (
-                          <Tick key={m.id} on={data.meals.includes(m.id)} onToggle={() => setData((d) => ({ ...d, meals: toggled(d.meals, m.id) }))}>{m.name}</Tick>
-                        ))}
-                      </div>
+                      <MealTicks data={data} setData={setData} />
                       <Pills>
                         <Pill main disabled={!data.meals.length} onClick={() => answer(describeMeals(data.meals))}>Continue</Pill>
                         <Pill onClick={() => answer('No meals', { meals: [] })}>No meals</Pill>
                       </Pills>
-                      <p className="px-1 text-xs text-charcoal/60">Meals are charged separately. We'll confirm the price on WhatsApp.</p>
+                      <p className="px-1 text-xs text-charcoal/60">{MEALS_NOTE}</p>
                     </>
                   )}
 
@@ -454,16 +385,12 @@ export default function BookingAssistant() {
 
                   {step === 'requests' && (
                     <>
-                      <div className="grid grid-cols-2 gap-2">
-                        {[...requestOptions, ...ownRequests].map((r) => (
-                          <Tick key={r} on={data.requests.includes(r)} onToggle={() => setData((d) => ({ ...d, requests: toggled(d.requests, r) }))}>{r}</Tick>
-                        ))}
-                      </div>
+                      <RequestTicks data={data} setData={setData} />
                       <Pills>
                         <Pill main disabled={!data.requests.length} onClick={() => answer(data.requests.join(', '))}>Continue</Pill>
                         <Pill onClick={() => answer('No special requests', { requests: [] })}>No special requests</Pill>
                       </Pills>
-                      <p className="px-1 text-xs text-charcoal/60">Requests depend on availability and may cost extra. We'll confirm on WhatsApp.</p>
+                      <p className="px-1 text-xs text-charcoal/60">{REQUESTS_NOTE}</p>
                     </>
                   )}
 
@@ -521,14 +448,7 @@ export default function BookingAssistant() {
               <div className="flex items-center gap-2">
                 <div className={`flex min-w-0 flex-1 items-center rounded-full border bg-ivory transition focus-within:border-forest-800 ${step === 'name' || step === 'phone' ? 'border-forest-600' : 'border-forest-900/15'}`}>
                   {step === 'phone' && (
-                    <span className="relative flex shrink-0 items-center gap-1.5 rounded-l-full border-r border-forest-900/15 py-2.5 pr-2.5 pl-4 text-sm font-semibold text-forest-900 focus-within:bg-forest-100">
-                      <span aria-hidden>{country.flag} +{country.dial}</span><ChevronDown className="h-3.5 w-3.5 text-charcoal/50" />
-                      <select value={data.country} aria-label="Country code" className="absolute inset-0 cursor-pointer text-base opacity-0"
-                        onChange={(e) => { set({ country: e.target.value }); setInput(cleanLocalNumber(input, countryByIso(e.target.value))); inputRef.current?.focus(); }}>
-                        <optgroup label="Common">{commonCountries.map((c) => <option key={c.iso} value={c.iso}>{`${c.flag} ${c.name} (+${c.dial})`}</option>)}</optgroup>
-                        <optgroup label="All countries">{countries.filter((c) => !commonCountries.includes(c)).map((c) => <option key={c.iso} value={c.iso}>{`${c.flag} ${c.name} (+${c.dial})`}</option>)}</optgroup>
-                      </select>
-                    </span>
+                    <CountrySelect iso={data.country} number={input} onChange={(country, number) => { set({ country }); setInput(number); inputRef.current?.focus(); }} />
                   )}
                   <input
                     ref={inputRef}
@@ -536,7 +456,7 @@ export default function BookingAssistant() {
                     onChange={(e) => {
                       const raw = e.target.value;
                       if (step === 'name') { setInput(cleanName(raw)); setError(nameHasInvalid(raw) ? NAME_ERROR : ''); }
-                      else { setInput(step === 'phone' ? cleanLocalNumber(raw, country) : raw); setError(''); }
+                      else { setInput(step === 'phone' ? cleanLocalNumber(raw, countryByIso(data.country)) : raw); setError(''); }
                     }}
                     disabled={!step}
                     type={step === 'phone' ? 'tel' : 'text'}
@@ -605,67 +525,6 @@ function Typing() {
             animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.9, delay: i * 0.15 }} />
         ))}
       </div>
-    </div>
-  );
-}
-
-const Pills = ({ children }) => <div className="flex flex-wrap gap-2">{children}</div>;
-
-function Pill({ main = false, ...props }) {
-  return (
-    <button type="button" {...props}
-      className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition ${main
-        ? 'border-forest-800 bg-forest-800 text-white hover:bg-forest-700 disabled:border-transparent disabled:bg-forest-900/35'
-        : 'border-forest-900/20 bg-white text-forest-900 hover:border-forest-800'}`} />
-  );
-}
-
-/** Checkbox tile. */
-function Tick({ on, onToggle, className = 'py-3 pr-3', children }) {
-  return (
-    <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border bg-white pl-3.5 text-sm font-medium text-forest-900 transition has-focus-visible:ring-2 has-focus-visible:ring-forest-500 ${className} ${
-      on ? 'border-forest-800 bg-forest-50 ring-1 ring-forest-800' : 'border-forest-900/15 hover:border-forest-800'}`}>
-      <input type="checkbox" checked={on} onChange={onToggle} className="sr-only" />
-      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${on ? 'border-forest-800 bg-forest-800 text-white' : 'border-charcoal/30 bg-white'}`}>
-        {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-      </span>
-      {typeof children === 'string' ? <span className="min-w-0 break-words">{children}</span> : children}
-    </label>
-  );
-}
-
-function Stepper({ label, hint, value, min, max, onChange }) {
-  const btn = 'flex h-10 w-10 items-center justify-center rounded-full border border-forest-900/20 text-forest-800 transition hover:border-forest-800 disabled:opacity-30';
-  return (
-    <div className="flex items-center gap-2 py-3">
-      <span className="flex-1 text-sm font-semibold text-forest-900">{label}<span className="block text-xs font-normal text-charcoal/60">{hint}</span></span>
-      <button type="button" className={btn} disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={`Fewer ${label.toLowerCase()}`}><Minus className="h-4 w-4" /></button>
-      <span className="w-7 text-center text-base font-semibold tabular-nums" aria-live="polite">{value}</span>
-      <button type="button" className={btn} disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={`More ${label.toLowerCase()}`}><Plus className="h-4 w-4" /></button>
-    </div>
-  );
-}
-
-function DateBox({ label, value, active, onClick }) {
-  const Tag = onClick ? 'button' : 'div';
-  return (
-    <Tag {...(onClick ? { type: 'button', onClick, 'aria-label': `Change ${label.toLowerCase()} date` } : {})}
-      className={`rounded-2xl border bg-white px-3.5 py-2.5 text-left ${active ? 'border-forest-800 ring-1 ring-forest-800' : 'border-forest-900/15'}`}>
-      <span className="flex items-center justify-between text-xs text-charcoal/60">{label}{onClick && <Pencil className="h-3 w-3" />}</span>
-      <span className={`block text-sm font-semibold ${value ? 'text-forest-900' : 'text-charcoal/45'}`}>{value ? fmtDay(value) : active ? 'Choose a date' : 'Next'}</span>
-    </Tag>
-  );
-}
-
-function FoodMenu() {
-  const [show, setShow] = useState(false);
-  return (
-    <div>
-      <button type="button" onClick={() => setShow((s) => !s)} aria-expanded={show}
-        className="flex items-center gap-2 px-1 py-1 text-sm font-semibold text-forest-700 underline underline-offset-4 hover:text-forest-900">
-        <UtensilsCrossed className="h-4 w-4" /> {show ? 'Hide the food menu' : 'View the food menu'}
-      </button>
-      {show && <p className="mt-1.5 rounded-2xl border border-forest-900/10 bg-white px-4 py-3 text-[13px] leading-relaxed whitespace-pre-line text-charcoal/80">{menuText().split('\n\n').slice(1).join('\n\n')}</p>}
     </div>
   );
 }

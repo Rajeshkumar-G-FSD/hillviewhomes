@@ -4,11 +4,10 @@
  *   blockedDates/{roomId}_{YYYY-MM-DD}  { roomId, date, bookingId, createdAt }
  *       One document per room per booked night. Anyone can read these (to draw
  *       the calendar); the website can only create them, never change or
- *       delete them. To free a date, delete its document in the Firebase console.
- *       To block a date by hand (e.g. a phone booking), add a document with the
- *       same id pattern, e.g. "three-ground_2026-12-24" with roomId and date.
+ *       delete them. Only an admin can free a date.
+ *       Dates blocked by the owner on /admin have bookingId 'admin'.
  *   bookings/{autoId}  guest details of each enquiry. Not readable from the
- *       website — only the owner sees them, in the Firebase console.
+ *       website — only the owner sees them, on /admin.
  */
 import { useSyncExternalStore } from 'react';
 import { firebaseConfig } from '../data/siteConfig.js';
@@ -77,10 +76,10 @@ export async function reserveStay(b) {
     if (taken.length) throw new DatesTakenError(taken);
     for (const { roomId, date, ref } of refs) tx.set(ref, { roomId, date, bookingId: bookingRef.id, createdAt: serverTimestamp() });
     tx.set(bookingRef, {
-      name: b.name, phone: b.phone, email: b.email || '',
+      name: b.name, phone: b.phone,
       rooms: b.rooms, checkIn: b.checkIn, checkOut: b.checkOut,
-      guests: Number(b.guests) || 0, plan: b.plan, campfire: Boolean(b.campfire),
-      meals: b.meals || [], notes: (b.notes || '').slice(0, 1000),
+      guests: b.guests, adults: b.adults, childAges: b.childAges, plan: b.plan, campfire: Boolean(b.campfire),
+      meals: b.meals, requests: b.requests.slice(0, 30),
       estimatedTotal: Number(b.total) || 0, source: b.source, status: 'pending',
       createdAt: serverTimestamp(),
     });

@@ -12,3 +12,16 @@ export function nightsOf(checkIn, checkOut) {
   for (let d = checkIn; d < checkOut; d = addDaysISO(d, 1)) out.push(d);
   return out;
 }
+
+/* ── Calendar months ── */
+export const monthOf = (iso) => { const d = fromISO(iso); return new Date(d.getFullYear(), d.getMonth(), 1); };
+/** Cells of a Monday-first month grid, from today on: null = empty cell. Weeks that are over are left out. */
+export function upcomingDays(month) {
+  const today = todayISO();
+  const lead = (month.getDay() + 6) % 7;
+  const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const cells = [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => toISO(new Date(month.getFullYear(), month.getMonth(), i + 1)))]
+    .map((iso) => (iso && iso >= today ? iso : null));
+  const first = cells.findIndex(Boolean);
+  return first < 0 ? [] : cells.slice(first - (first % 7));
+}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useAvailability } from '../lib/availability.js';
-import { addDaysISO, fromISO, nightsOf, toISO, todayISO } from '../lib/dates.js';
+import { addDaysISO, fromISO, monthOf, nightsOf, todayISO, upcomingDays } from '../lib/dates.js';
 
 const WEEK = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const MAX_NIGHTS = 30;
@@ -22,7 +22,7 @@ export default function AvailabilityCalendar({ rooms = [], checkIn, checkOut, on
   const { status, isBlocked } = useAvailability();
   const compact = Boolean(mode);
   const today = todayISO();
-  const [month, setMonth] = useState(() => { const d = fromISO(mode === 'checkout' ? addDaysISO(checkIn, 1) : checkIn || today); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [month, setMonth] = useState(() => monthOf(mode === 'checkout' ? addDaysISO(checkIn, 1) : checkIn || today));
   const [hint, setHint] = useState('');
   const [hover, setHover] = useState(''); // check-out being pointed at, to preview the stay
 
@@ -34,12 +34,7 @@ export default function AvailabilityCalendar({ rooms = [], checkIn, checkOut, on
   const canCheckOut = (iso) => picking && iso > checkIn && nightsOf(checkIn, iso).length <= MAX_NIGHTS
     && !nightsOf(checkIn, iso).some(blocked);
 
-  const days = useMemo(() => {
-    const first = new Date(month);
-    const lead = (first.getDay() + 6) % 7; // Monday first
-    const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-    return [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => toISO(new Date(month.getFullYear(), month.getMonth(), i + 1)))];
-  }, [month]);
+  const days = useMemo(() => upcomingDays(month), [month]);
 
   const pick = (iso) => {
     setHint('');
@@ -50,7 +45,7 @@ export default function AvailabilityCalendar({ rooms = [], checkIn, checkOut, on
     onChange({ checkIn: iso, checkOut: '' });
   };
 
-  const atFirstMonth = month <= new Date(fromISO(today).getFullYear(), fromISO(today).getMonth(), 1);
+  const atFirstMonth = month <= monthOf(today);
   const shift = (n) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1));
   const cell = compact ? 'h-10 text-[13px]' : 'h-11 text-sm';
 
@@ -71,16 +66,15 @@ export default function AvailabilityCalendar({ rooms = [], checkIn, checkOut, on
         {WEEK.map((w) => <span key={w} className="pb-1 text-[11px] font-semibold uppercase text-charcoal/45">{w}</span>)}
         {days.map((iso, i) => {
           if (!iso) return <span key={`x${i}`} />;
-          const past = iso < today;
-          const isBlocked = !past && blocked(iso);
+          const isBlocked = blocked(iso);
           const checkoutOk = canCheckOut(iso);
           const start = iso === checkIn;
           const until = (picking && hover) || checkOut;
           const end = iso === until;
           const inRange = checkIn && until && iso > checkIn && iso < until;
-          const disabled = past || (mode === 'checkout' ? !checkoutOk : isBlocked && !checkoutOk);
+          const disabled = mode === 'checkout' ? !checkoutOk : isBlocked && !checkoutOk;
           const label = `${fromISO(iso).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}${
-            isBlocked ? ', booked' : live && !past ? ', available' : ''}`;
+            isBlocked ? ', booked' : live ? ', available' : ''}`;
           return (
             <button
               key={iso}
@@ -94,12 +88,12 @@ export default function AvailabilityCalendar({ rooms = [], checkIn, checkOut, on
               className={`relative flex flex-col items-center justify-center rounded-lg font-medium tabular-nums transition ${cell} ${
                 start || end ? 'bg-forest-800 text-white shadow'
                   : inRange ? 'bg-forest-100 text-forest-900'
-                  : past || (disabled && !isBlocked) ? 'text-charcoal/25'
+                  : disabled && !isBlocked ? 'text-charcoal/25'
                   : isBlocked ? `bg-charcoal/[0.07] text-charcoal/35 line-through ${checkoutOk ? 'cursor-pointer hover:bg-forest-100' : 'cursor-not-allowed'}`
                   : 'text-charcoal hover:bg-forest-50'}`}
             >
               {fromISO(iso).getDate()}
-              {live && !past && !isBlocked && !start && !end && !inRange && (
+              {live && !isBlocked && !start && !end && !inRange && (
                 <span className="absolute bottom-1 h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
               )}
             </button>

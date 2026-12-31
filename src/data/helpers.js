@@ -62,26 +62,11 @@ export const defaultEnquiry = (roomName) =>
   `Hello ${property.fullName}, I would like to enquire about${roomName ? ` the ${roomName}` : ' a stay'}. Please share availability and rates.`;
 
 /* ── Form input rules (booking form + WhatsApp assistant) ── */
-export const PHONE_DIGITS = 10;
 export const NAME_ERROR = 'Name can contain letters only. Numbers and symbols are not allowed.';
-export const PHONE_LETTERS_ERROR = 'Mobile number can contain digits only.';
-export const PHONE_MAX_ERROR = `Mobile number can't be more than ${PHONE_DIGITS} digits.`;
 /** Typing warnings (blocked characters) fade out on their own; submit errors stay. */
-export const TRANSIENT_WARNINGS = new Set([NAME_ERROR, PHONE_LETTERS_ERROR, PHONE_MAX_ERROR]);
-export const PHONE_ERROR = `Please enter a ${PHONE_DIGITS}-digit mobile number.`;
+export const TRANSIENT_WARNINGS = new Set([NAME_ERROR]);
 
 /** Letters (any language), spaces, dots, apostrophes and hyphens only. */
 export const cleanName = (v) => v.replace(/[^\p{L}\p{M}\s.'-]/gu, '').replace(/\s{2,}/g, ' ').replace(/^\s+/, '');
 export const nameHasInvalid = (v) => /[^\p{L}\p{M}\s.'-]/u.test(v);
 export const isValidName = (v) => /\p{L}.*\p{L}/u.test(v.trim()) && !nameHasInvalid(v);
-
-/** Digits only, at most 10. A pasted/autofilled +91 or leading 0 is dropped. */
-export const cleanPhone = (v) => {
-  let d = v.replace(/\D/g, '');
-  if (d.length > PHONE_DIGITS && d.startsWith('91')) d = d.slice(2);
-  else if (d.length > PHONE_DIGITS && d.startsWith('0')) d = d.slice(1);
-  return d.slice(0, PHONE_DIGITS);
-};
-/** Digits with country code: '9876543210' → '919876543210', '+971 501234567' → '971501234567'. */
-export const intlPhone = (p) => (p.startsWith('+') ? p.replace(/\D/g, '') : `91${p}`);
-export const isValidPhone = (v) => new RegExp(`^\\d{${PHONE_DIGITS}}$`).test(v);
