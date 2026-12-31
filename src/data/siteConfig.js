@@ -39,12 +39,11 @@ export const contact = {
 /* ── Location ─────────────────────────────────────────────────────────────── */
 export const location = {
   /** Set verified GPS coordinates to pin the exact house on the map. */
-  lat: null,
-  lng: null,
-  /** Used for the map and directions while lat/lng are not set. Google Maps does not
-   *  find the house by name or address yet, so this is the landmark in its address. */
+  lat: 11.3551716,
+  lng: 76.8003262,
+  /** Landmark used for the map and directions only if lat/lng are removed. */
   mapsQuery: 'Coonoor Bus Stand, Coonoor, Tamil Nadu',
-  /** Shown under the map while lat/lng are not set. */
+  /** Shown beside the map only if lat/lng are removed. */
   mapsNote: 'The map and directions lead to Coonoor Bus Stand, our nearest landmark. Message us on WhatsApp for the exact location.',
   /** Optional: the property's own Google Maps "directions" link. */
   directionsUrl: '',
@@ -205,7 +204,8 @@ export const rooms = [
 
 /* ── Destinations ─────────────────────────────────────────────────────────────
  *  distanceKm: driving distance from Hillview Homes in km, null → hidden.
- *              Fill these in once measured from the property.
+ *              Measured from the house's coordinates (above) with OpenStreetMap + OSRM
+ *              road routing, Dec 2026, rounded. Droog Fort and Emerald Lake are estimates.
  *  mapsQuery:  optional name for Google Maps directions (defaults to `name`).
  *  image:      a photo of the actual place (file name in public/images/original).
  *              null → a scenic photo of the surroundings is shown instead.
@@ -214,78 +214,78 @@ export const rooms = [
  *              to be shown (it appears in the details popup and the footer).
  */
 export const coonoorDestinations = [
-  { id: 'coonoor-railway-station', name: 'Coonoor Railway Station', type: 'Heritage railway station', distanceKm: null, image: 'dest-coonoor-railway-station',
+  { id: 'coonoor-railway-station', name: 'Coonoor Railway Station', type: 'Heritage railway station', distanceKm: 3, image: 'dest-coonoor-railway-station',
     credit: { author: 'RealinRear', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Coonoor_Railway_Station_06.jpg' },
     description: 'The charming hill station on the Nilgiri Mountain Railway, and the gateway for toy-train journeys to Ooty and Mettupalayam.' },
-  { id: 'sims-park', name: "Sim's Park", type: 'Botanical garden', distanceKm: null, image: 'dest-sims-park',
+  { id: 'sims-park', name: "Sim's Park", type: 'Botanical garden', distanceKm: 1, image: 'dest-sims-park',
     credit: { author: 'PJeganathan', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Sim%27s_Park,_Coonoor_JEG9192.jpg' },
     description: 'A terraced botanical garden on a valley slope, filled with rare trees, shrubs and seasonal flowers, and home to Coonoor’s annual fruit show.' },
-  { id: 'catherine-falls', name: 'Catherine Falls', type: 'Waterfall near Kotagiri', distanceKm: null, image: 'dest-catherine-falls',
+  { id: 'catherine-falls', name: 'Catherine Falls', type: 'Waterfall near Kotagiri', distanceKm: 19, image: 'dest-catherine-falls',
     credit: { author: 'N. Vivekananthamoorthy', license: 'CC BY 4.0', source: 'https://commons.wikimedia.org/wiki/File:Catherine_Falls,_Kotagiri,_Nilgiris,_Tamil_Nadu,_India.jpg' },
     description: 'A tall, two-tiered waterfall on the road towards Kotagiri, best viewed across the valley from Dolphin’s Nose.' },
-  { id: 'dolphins-nose', name: "Dolphin's Nose", type: 'Mountain & valley viewpoint', distanceKm: null, image: 'dest-dolphins-nose',
+  { id: 'dolphins-nose', name: "Dolphin's Nose", type: 'Mountain & valley viewpoint', distanceKm: 11, image: 'dest-dolphins-nose',
     credit: { author: 'N. Vivekananthamoorthy', license: 'CC BY 4.0', source: 'https://commons.wikimedia.org/wiki/File:Dolphin%27s_Nose,_Coonoor,_Nilgiris_District,_Tamil_Nadu,_India.jpg' },
     description: 'A dramatic rock outcrop with sweeping views of deep valleys, misty ridges and Catherine Falls in the distance.' },
-  { id: 'lambs-rock', name: "Lamb's Rock", type: 'Panoramic viewpoint', distanceKm: null, image: 'dest-lambs-rock',
+  { id: 'lambs-rock', name: "Lamb's Rock", type: 'Panoramic viewpoint', distanceKm: 5.9, image: 'dest-lambs-rock',
     credit: { author: 'Mrunmaikulkarni', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Rocky_Edges,_Lamb%27s_Rock,_Coonoor.jpg' },
     description: 'A cliff-edge viewpoint surrounded by forest and tea gardens, looking out over the plains far below.' },
-  { id: 'highfield-tea-estate', name: 'Highfield Tea Estate', type: 'Tea plantation experience', distanceKm: null, image: 'dest-highfield-tea-estate',
+  { id: 'highfield-tea-estate', name: 'Highfield Tea Estate', type: 'Tea plantation experience', distanceKm: 1.8, image: 'dest-highfield-tea-estate',
     credit: { author: 'Karthikeyangopinathan', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Highfield_Tea_Estate,_Coonoor.jpg' },
     description: 'Walk through a working tea estate and factory to see how Nilgiri tea is plucked, processed and tasted.' },
-  { id: 'nilgiri-mountain-railway', name: 'Nilgiri Mountain Railway', type: 'Heritage toy train', distanceKm: null, image: 'dest-nilgiri-mountain-railway',
+  { id: 'nilgiri-mountain-railway', name: 'Nilgiri Mountain Railway', type: 'Heritage toy train', distanceKm: 3, image: 'dest-nilgiri-mountain-railway',
     credit: { author: 'foundin_a_attic', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Train_(32917905920).jpg' },
     description: 'The UNESCO World Heritage toy train winding through tunnels, bridges and tea slopes between Mettupalayam, Coonoor and Ooty.' },
-  { id: 'droog-fort', name: 'Droog Fort', type: 'Historic hilltop', distanceKm: null, image: null,
+  { id: 'droog-fort', name: 'Droog Fort', type: 'Historic hilltop', distanceKm: 13, image: null,
     description: 'Ruins of an old hill fort reached by a scenic trek, rewarding visitors with wide views of the plains.' },
-  { id: 'wellington', name: 'Wellington', type: 'Hill-station surroundings', distanceKm: null, image: 'dest-wellington',
+  { id: 'wellington', name: 'Wellington', type: 'Hill-station surroundings', distanceKm: 5.1, image: 'dest-wellington',
     credit: { author: 'RealinRear', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Wellington_Railway_Station_Nilgiris.jpg' },
     description: 'A neat, green cantonment town next to Coonoor, known for its colonial-era buildings and tree-lined roads.' },
   // TODO: no free photo of the museum was found — add one (image: 'dest-mrc-museum') when available
-  { id: 'mrc-museum', name: 'MRC Museum', type: 'Madras Regiment museum, Wellington', distanceKm: null, mapsQuery: 'Madras Regimental Centre Museum, Wellington', image: null,
+  { id: 'mrc-museum', name: 'MRC Museum', type: 'Madras Regiment museum, Wellington', distanceKm: 4.9, mapsQuery: 'Madras Regimental Centre Museum, Wellington', image: null,
     description: 'The museum of the Madras Regimental Centre in Wellington, displaying the history, uniforms, weapons and battle honours of one of the oldest regiments of the Indian Army.' },
-  { id: 'tiger-hill-cemetery', name: 'Tiger Hill Cemetery', type: 'Colonial-era cemetery', distanceKm: null, image: 'dest-tiger-hill-cemetery',
+  { id: 'tiger-hill-cemetery', name: 'Tiger Hill Cemetery', type: 'Colonial-era cemetery', distanceKm: 2.4, image: 'dest-tiger-hill-cemetery',
     credit: { author: 'PJeganathan', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Charles_McFarlane_Inglis_Tombstone_at_Tiger%27s_Hill_cemetery_Coonoor_20220130_152305.jpg' },
     description: 'A quiet, tree-shaded British-era cemetery on Tiger Hill, with old stone crosses and headstones dating back to the 1800s.' },
 ];
 
 export const ootyDestinations = [
-  { id: 'ooty-lake', name: 'Ooty Lake & Boat House', type: 'Lake & boating', distanceKm: null, image: 'dest-ooty-lake',
+  { id: 'ooty-lake', name: 'Ooty Lake & Boat House', type: 'Lake & boating', distanceKm: 21, image: 'dest-ooty-lake',
     credit: { author: 'Rangan Datta Wiki', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Boat_House,_Ooty_Lake.jpg' },
     description: 'A long, eucalyptus-fringed lake with boating, pony rides and a lively lakeside promenade.' },
-  { id: 'ooty-botanical-garden', name: 'Government Botanical Garden', type: 'Botanical garden', distanceKm: null, image: 'dest-ooty-botanical-garden',
+  { id: 'ooty-botanical-garden', name: 'Government Botanical Garden', type: 'Botanical garden', distanceKm: 20, image: 'dest-ooty-botanical-garden',
     credit: { author: 'Adam Jones Adam63', license: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Botanical_Gardens_-_Ootacamund_(Ooty)_-_India_03.JPG' },
     description: 'Sprawling terraced lawns, glasshouses and exotic plants, and the venue of Ooty’s famous summer flower show.' },
-  { id: 'ooty-rose-garden', name: 'Government Rose Garden', type: 'Rose garden', distanceKm: null, image: 'dest-ooty-rose-garden',
+  { id: 'ooty-rose-garden', name: 'Government Rose Garden', type: 'Rose garden', distanceKm: 18, image: 'dest-ooty-rose-garden',
     credit: { author: 'N. Vivekananthamoorthy', license: 'CC BY 4.0', source: 'https://commons.wikimedia.org/wiki/File:Government_Rose_Garden,_Ooty,_Tamil_Nadu,_India.jpg' },
     description: 'Terraces of thousands of rose varieties in every colour, at their best in the summer months.' },
-  { id: 'doddabetta-peak', name: 'Doddabetta Peak', type: 'Highest peak in the Nilgiris', distanceKm: null, image: 'dest-doddabetta-peak',
+  { id: 'doddabetta-peak', name: 'Doddabetta Peak', type: 'Highest peak in the Nilgiris', distanceKm: 24, image: 'dest-doddabetta-peak',
     credit: { author: 'Baswameenakshi', license: 'CC0', source: 'https://commons.wikimedia.org/wiki/File:Doddabetta-Peak.jpg' },
     description: 'The highest point of the Nilgiris, with a telescope house and on clear days, views across the whole range.' },
-  { id: 'tea-factory-museum', name: 'Tea Factory & Tea Museum', type: 'Tea experience', distanceKm: null, image: 'dest-tea-factory-museum',
+  { id: 'tea-factory-museum', name: 'Tea Factory & Tea Museum', type: 'Tea experience', distanceKm: 21, image: 'dest-tea-factory-museum',
     credit: { author: 'AMALAN619', license: 'CC BY-SA 3.0', source: 'https://commons.wikimedia.org/wiki/File:Ooty-tea-factory.jpg' },
     description: 'See the journey from leaf to cup, learn about Nilgiri tea history, and taste freshly made teas.' },
-  { id: 'pykara', name: 'Pykara Lake & Waterfalls', type: 'Lake & waterfall', distanceKm: null, image: 'dest-pykara',
+  { id: 'pykara', name: 'Pykara Lake & Waterfalls', type: 'Lake & waterfall', distanceKm: 42, image: 'dest-pykara',
     credit: { author: 'Timothy A. Gonsalves', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Boat_House_Reservoir_Pykara_Nilgiris_Aug25_A7CR_07389.jpg' },
     description: 'A serene lake for boating and a series of cascades set among grasslands and sholas.' },
-  { id: 'emerald-lake', name: 'Emerald Lake', type: 'Lake', distanceKm: null, image: 'dest-emerald-lake',
+  { id: 'emerald-lake', name: 'Emerald Lake', type: 'Lake', distanceKm: 41, image: 'dest-emerald-lake',
     credit: { author: 'AmirthaJawaharlal', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Ooty_Emerald_Lake_01.jpg' },
     description: 'A tranquil, green-blue lake ringed by tea gardens — beautiful at sunrise and sunset.' },
-  { id: 'avalanche-lake', name: 'Avalanche Lake', type: 'Lake & forest', distanceKm: null, image: 'dest-avalanche-lake',
+  { id: 'avalanche-lake', name: 'Avalanche Lake', type: 'Lake & forest', distanceKm: 39, image: 'dest-avalanche-lake',
     credit: { author: 'stonethestone', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Avalanche_lake_ooty_1.jpg' },
     description: 'An untouched lake in dense shola forest, surrounded by rolling hills and wildflowers.' },
-  { id: 'pine-forest', name: 'Pine Forest', type: 'Forest walk', distanceKm: null, image: 'dest-pine-forest',
+  { id: 'pine-forest', name: 'Pine Forest', type: 'Forest walk', distanceKm: 28, image: 'dest-pine-forest',
     credit: { author: 'Raghavan G', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Pine_forest_Ooty.jpg' },
     description: 'Tall rows of pine trees on a gentle slope leading down to a lake — a favourite spot for walks and photographs.' },
-  { id: 'wenlock-downs', name: 'Wenlock Downs (Shooting Point)', type: 'Grasslands', distanceKm: null, image: 'dest-wenlock-downs',
+  { id: 'wenlock-downs', name: 'Wenlock Downs (Shooting Point)', type: 'Grasslands', distanceKm: 35, image: 'dest-wenlock-downs',
     credit: { author: 'Rainer Halama', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Nilgiri_Biosphere_Reserve-Wenlock_Downs-WUS06098.jpg' },
     description: 'Open rolling grasslands and meadows made famous by countless film shoots.' },
-  { id: 'ketti-valley', name: 'Ketti Valley Viewpoint', type: 'Valley viewpoint', distanceKm: null, image: 'dest-ketti-valley',
+  { id: 'ketti-valley', name: 'Ketti Valley Viewpoint', type: 'Valley viewpoint', distanceKm: 12.5, image: 'dest-ketti-valley',
     credit: { author: 'Timothy A. Gonsalves', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:SW_Ketti_Valley_Nilgiris_Jul25_A7CR_06125.jpg' },
     description: 'A wide view across one of the largest valleys of the region, dotted with villages and farmland.' },
-  { id: 'mudumalai', name: 'Mudumalai Wildlife Sanctuary', type: 'Wildlife sanctuary', distanceKm: null, image: 'dest-mudumalai',
+  { id: 'mudumalai', name: 'Mudumalai Wildlife Sanctuary', type: 'Wildlife sanctuary', distanceKm: 87, image: 'dest-mudumalai',
     credit: { author: 'moorthygounder', license: 'CC BY 2.0', source: 'https://commons.wikimedia.org/wiki/File:Mudumalai_forest_elephant.jpg' },
     description: 'Forests at the foot of the Nilgiris, home to elephants, deer, gaur and tigers — explore on a guided safari.' },
-  { id: 'karnataka-siri-garden', name: 'Karnataka Park', type: 'Karnataka Siri Horticulture Garden', distanceKm: null, mapsQuery: 'Karnataka Siri Horticulture Garden, Ooty', image: 'dest-karnataka-siri-garden',
+  { id: 'karnataka-siri-garden', name: 'Karnataka Park', type: 'Karnataka Siri Horticulture Garden', distanceKm: 23, mapsQuery: 'Karnataka Siri Horticulture Garden, Ooty', image: 'dest-karnataka-siri-garden',
     credit: { author: 'Vinayaraj', license: 'CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Views_inside_Karnataka_Siri_Horticulture_Garden_Ooty_(10).jpg' },
     description: 'A landscaped garden in Ooty run by the Karnataka government, with sweeping lawns, a hedge maze, flower beds and a glasshouse.' },
 ];

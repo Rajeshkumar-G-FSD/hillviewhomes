@@ -17,8 +17,6 @@ are hidden on the site automatically.
 **Still to fill in:**
 - Room `price` in `roomCategories` (the site says "Price on request" until then)
 - `seo.siteUrl`: the live domain (then also add a `public/sitemap.xml`)
-- `location.lat` / `location.lng`: verified coordinates of the house
-- `distanceKm` for each destination, measured from the house
 - `terms.items`, `addOns`: only if the property offers them
 
 The food menu is `meals` in the same file. The WhatsApp assistant's answers are built from

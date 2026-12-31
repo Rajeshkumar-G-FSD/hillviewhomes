@@ -35,7 +35,7 @@ export default function Location() {
     <section id="contact" className="section-y bg-ivory">
       <div className="container-x">
         <SectionHeading eyebrow="Location & contact" title="Find us in Coonoor"
-          intro="On Staff College Road, near Coonoor Bus Stand. Message us on WhatsApp and we'll help you find the way." />
+          intro="About 1 km from Sim's Park and 3 km from Coonoor Railway Station by road. Tap Get Directions for the exact spot." />
 
         <div className="grid gap-8 lg:grid-cols-5">
           <Reveal className="relative overflow-hidden rounded-[2rem] shadow-xl shadow-forest-950/10 ring-1 ring-forest-900/10 lg:col-span-3">
