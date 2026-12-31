@@ -10,9 +10,8 @@ import { nightsOf } from '../lib/dates.js';
  *   value:    array of room ids
  *   onChange: (update: (ids) => ids) => void — call with the current ids to get the new ones
  *   checkIn/checkOut: when both are set, rooms booked on those nights are marked
- *   compact:  smaller layout for the chat assistant
  */
-export default function RoomPicker({ value = [], onChange, checkIn, checkOut, compact = false }) {
+export default function RoomPicker({ value = [], onChange, checkIn, checkOut }) {
   const { isBlocked } = useAvailability();
   const nights = nightsOf(checkIn, checkOut);
   // onChange gets an updater, so quick taps in a row never lose a selection
@@ -21,9 +20,9 @@ export default function RoomPicker({ value = [], onChange, checkIn, checkOut, co
   return (
     <div className="space-y-3">
       {roomCategories.map((c) => (
-        <div key={c.id} className={`rounded-xl bg-white ${compact ? 'p-2.5 shadow-sm ring-1 ring-black/5' : 'border border-forest-900/15 p-3'}`}>
+        <div key={c.id} className="rounded-xl bg-white border border-forest-900/15 p-3">
           <div className="mb-2 flex items-center gap-3">
-            <span className={`${compact ? 'h-10 w-10' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-lg`}>
+            <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg">
               <Picture name={c.image} alt="" sizes="60px" className="contents" imgClassName="h-full w-full object-cover" />
             </span>
             <span className="min-w-0 flex-1">

@@ -82,4 +82,6 @@ export const cleanPhone = (v) => {
   else if (d.length > PHONE_DIGITS && d.startsWith('0')) d = d.slice(1);
   return d.slice(0, PHONE_DIGITS);
 };
+/** Digits with country code: '9876543210' → '919876543210', '+971 501234567' → '971501234567'. */
+export const intlPhone = (p) => (p.startsWith('+') ? p.replace(/\D/g, '') : `91${p}`);
 export const isValidPhone = (v) => new RegExp(`^\\d{${PHONE_DIGITS}}$`).test(v);

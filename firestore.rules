@@ -43,7 +43,7 @@ service cloud.firestore {
             'name', 'phone', 'email', 'rooms', 'checkIn', 'checkOut', 'guests', 'plan',
             'campfire', 'meals', 'notes', 'estimatedTotal', 'source', 'status', 'createdAt'])
         && shortText(request.resource.data.name, 60) && request.resource.data.name.size() > 1
-        && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9]{10}$')
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^([0-9]{10}|[+][0-9]{1,4} [0-9]{5,14})$')
         && shortText(request.resource.data.email, 120)
         && request.resource.data.rooms is list && request.resource.data.rooms.size() > 0 && request.resource.data.rooms.size() <= 12
         && isDate(request.resource.data.checkIn) && isDate(request.resource.data.checkOut)

@@ -103,17 +103,18 @@ export const amenityGroups = [
 
 /* ── Rooms you can book ───────────────────────────────────────────────────────
  *  price: per room per night, or null → "Price on request".
+ *  sharing: guests per room; the assistant suggests another room or extra bed above it.
  *  Keep the unit ids unchanged once bookings are stored in Firebase.
  */
 export const roomCategories = [
-  { id: 'three-sharing', name: '3 Sharing Rooms', image: 'hill_view_homes_three_sharing_bedroom_terrace_room',
+  { id: 'three-sharing', name: '3 Sharing Rooms', sharing: 3, image: 'hill_view_homes_three_sharing_bedroom_terrace_room',
     blurb: 'One on the ground floor, two with terrace view',
     units: [
       { id: 'three-ground', name: '3 Sharing Room – Ground Floor', short: 'Ground Floor', price: null },
       { id: 'three-terrace-1', name: '3 Sharing Room – Terrace View 1', short: 'Terrace View 1', price: null },
       { id: 'three-terrace-2', name: '3 Sharing Room – Terrace View 2', short: 'Terrace View 2', price: null },
     ] },
-  { id: 'two-sharing', name: '2 Sharing Family Rooms', image: 'hill_view_homes_two_sharing_room',
+  { id: 'two-sharing', name: '2 Sharing Family Rooms', sharing: 2, image: 'hill_view_homes_two_sharing_room',
     blurb: 'Family rooms, both with terrace view',
     units: [
       { id: 'two-terrace-1', name: '2 Sharing Family Room – Terrace View 1', short: 'Terrace View 1', price: null },
@@ -123,7 +124,19 @@ export const roomCategories = [
 
 /** Every bookable room, flattened: { id, name, price, categoryId, categoryName } */
 export const bookableRooms = roomCategories.flatMap((c) =>
-  c.units.map((u) => ({ ...u, categoryId: c.id, categoryName: c.name })));
+  c.units.map((u) => ({ ...u, sharing: c.sharing, categoryId: c.id, categoryName: c.name })));
+
+/* ── Children & stay times ────────────────────────────────────────────────────
+ *  Guests from `adultFromAge` count as adults. Children older than `chargeAboveAge`
+ *  are charged extra: set chargePerNight (₹ per child per night) to add it to the
+ *  estimate; while null, the assistant says the charge is confirmed on WhatsApp.
+ */
+export const kidsPolicy = { adultFromAge: 12, chargeAboveAge: 8, chargePerNight: null };
+/** checkOut: e.g. '11 AM'; '' → "confirmed on WhatsApp". */
+export const stayTimes = { checkIn: 'open 24 hours', checkOut: '' };
+/** Tick-box requests in the assistant. They are passed on to you, not promised to the guest. */
+export const specialRequests = ['Campfire / Bonfire', 'Barbecue', 'Kids meals', 'Early check-in', 'Late check-out', 'Extra bed',
+  'Celebration / Birthday', 'Photo session', 'Luggage assistance', 'Smoking room'];
 
 /* ── Optional extras: hidden while null / empty ───────────────────────────────
  *  trekking: { name: 'Trekking', price: 500, per: 'person' }

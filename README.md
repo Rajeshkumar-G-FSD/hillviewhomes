@@ -17,10 +17,12 @@ are hidden on the site automatically.
 **Still to fill in:**
 - Room `price` in `roomCategories` (the site says "Price on request" until then)
 - `seo.siteUrl`: the live domain (then also add a `public/sitemap.xml`)
+- `kidsPolicy.chargePerNight`: extra charge per child above 8 years (the assistant says "confirmed on WhatsApp" until then)
+- `stayTimes.checkOut`: check-out time
 - `terms.items`, `addOns`: only if the property offers them
 
 The food menu is `meals` in the same file. The WhatsApp assistant's answers are built from
-this config in `src/data/assistantAnswers.js`.
+this config in `src/data/assistantAnswers.js`; its tick-box requests are `specialRequests`.
 
 ## Photos
 - Put original photos in `public/images/original/`, then run `npm run images`.

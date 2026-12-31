@@ -6,6 +6,7 @@ import {
 import Logo from '../components/Logo.jsx';
 import WhatsAppIcon from '../components/WhatsAppIcon.jsx';
 import { bookableRooms, property } from '../data/siteConfig.js';
+import { intlPhone } from '../data/helpers.js';
 import { describeMeals, describeRooms, fmtDate, inr, nightsBetween, roomById } from '../data/booking.js';
 import { fromISO, nightsOf, toISO, todayISO } from '../lib/dates.js';
 import { CANCEL_REASONS, cancelBooking, confirmBooking, isAdmin, login, logout, onUser, resetPassword, watchBookings } from '../lib/admin.js';
@@ -358,8 +359,8 @@ function BookingCard({ b }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2 text-sm">
-        <a href={`tel:+91${b.phone}`} className="flex items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1.5 text-forest-900 hover:bg-forest-100"><Phone className="h-3.5 w-3.5" /> {b.phone}</a>
-        <a href={`https://wa.me/91${b.phone}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full bg-[#e7f8ee] px-3 py-1.5 text-[#17703d] hover:bg-[#d4f2e1]"><WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp</a>
+        <a href={`tel:+${intlPhone(b.phone)}`} className="flex items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1.5 text-forest-900 hover:bg-forest-100"><Phone className="h-3.5 w-3.5" /> {b.phone}</a>
+        <a href={`https://wa.me/${intlPhone(b.phone)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-full bg-[#e7f8ee] px-3 py-1.5 text-[#17703d] hover:bg-[#d4f2e1]"><WhatsAppIcon className="h-3.5 w-3.5" /> WhatsApp</a>
         {b.email && <a href={`mailto:${b.email}`} className="flex min-w-0 items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1.5 text-forest-900 hover:bg-forest-100"><Mail className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{b.email}</span></a>}
       </div>
 

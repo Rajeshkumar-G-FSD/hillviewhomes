@@ -3,7 +3,7 @@
  * form and the booking assistant chat so both always agree.
  */
 import { fromISO, nightsOf } from '../lib/dates.js';
-import { addOns, bookableRooms, meals, property, roomCategories, rooms, terms } from './siteConfig.js';
+import { addOns, bookableRooms, kidsPolicy, meals, property, roomCategories, rooms, terms } from './siteConfig.js';
 
 export const PLANS = [
   { id: 'room', label: 'Room stay' },
@@ -38,13 +38,22 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 /** Per-addon wording, e.g. "per person" or "for the group". */
 export const addOnUnit = (a) => (a.per === 'person' ? 'per person' : 'for the group');
 
+/** Children older than the free age: [9, 4] → 1. */
+export const chargedKids = (ages = []) => ages.filter((a) => a > kidsPolicy.chargeAboveAge).length;
+const ageText = (a) => (a < 1 ? 'under 1' : String(a));
+/** "2 adults, 2 children (ages 4, 9)" */
+export const describeGuests = (adults, ages = []) => [
+  plural(adults, 'adult'),
+  ages.length && `${ages.length === 1 ? '1 child' : `${ages.length} children`} (${ages.length === 1 ? 'age' : 'ages'} ${ages.map(ageText).join(', ')})`,
+].filter(Boolean).join(', ');
+
 /**
  * @param {{ rooms?: string[], guests?: number, nights?: number,
- *           plan: 'room'|'both', campfire?: boolean }} o
+ *           plan: 'room'|'both', campfire?: boolean, childAges?: number[] }} o
  *   rooms:  ids of the chosen rooms (bookableRooms), each priced per room per night
  *   guests: number of guests (for the message; prices are per room)
  */
-export function calcQuote({ rooms: ids = [], guests = 0, nights = 0, plan = 'room', campfire = false }) {
+export function calcQuote({ rooms: ids = [], guests = 0, nights = 0, plan = 'room', campfire = false, childAges = [] }) {
   const lines = [];
   const people = Math.max(0, Number(guests) || 0);
   const chosen = ids.map(roomById).filter(Boolean);
@@ -53,6 +62,11 @@ export function calcQuote({ rooms: ids = [], guests = 0, nights = 0, plan = 'roo
     for (const r of chosen.filter((x) => x.price != null)) {
       lines.push({ label: r.name, detail: `${inr(r.price)} × ${plural(nights, 'night')}`, amount: r.price * nights });
     }
+  }
+  const kids = chargedKids(childAges);
+  if (kids > 0 && nights > 0 && kidsPolicy.chargePerNight) {
+    const each = kidsPolicy.chargePerNight;
+    lines.push({ label: `Children above ${kidsPolicy.chargeAboveAge} years`, detail: `${inr(each)} × ${kids} × ${plural(nights, 'night')}`, amount: each * kids * nights });
   }
   // Trekking only adds a line when it has a price (price: null → no charge shown)
   if (plan !== 'room' && people > 0 && addOns.trekking?.price) {
@@ -91,11 +105,13 @@ export function buildBookingMessage(d) {
     PLANS.length > 1 && `*Package:* ${plan.label}`,
     chosen.length && `*Rooms:*`,
     ...chosen.map((r) => `• ${r.name}${r.price != null ? ` (${inr(r.price)}/night)` : ''}`),
-    `*Total guests:* ${quote.guests}`,
+    `*Total guests:* ${quote.guests}${d.adults ? ` (${describeGuests(d.adults, d.childAges)})` : ''}`,
+    chargedKids(d.childAges) > 0 && `*Children above ${kidsPolicy.chargeAboveAge} years (extra charge):* ${chargedKids(d.childAges)}`,
     d.checkIn && `*Check-in:* ${fmtDate(d.checkIn)}`,
     d.checkOut && `*Check-out:* ${fmtDate(d.checkOut)}${nights ? ` (${plural(nights, 'night')})` : ''}`,
     addOns.campfire && `*Campfire:* ${d.campfire ? 'Yes' : 'No'}`,
     meals.length > 0 && `*Meals:* ${describeMeals(d.meals) ? `${describeMeals(d.meals)} (charged separately)` : 'None'}`,
+    d.requests?.length && `*Special requests:* ${d.requests.join(', ')}`,
     d.notes && `*Notes:* ${d.notes}`,
   ];
   if (quote.total > 0) {
