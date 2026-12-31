@@ -1,0 +1,602 @@
+{
+  "dest-avalanche-lake": {
+    "width": 1920,
+    "height": 1441,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQBACdASoYABIAPu1mq02ppaQiMAgBMB2JZwC3uCHMgDskEeu9rTksAAD+WzAYN6Hr/75IBmFKN28cw4+uS7ZvWuKBu2x3wR1FWEIQVK8u2hXJGD2AAA=="
+  },
+  "dest-catherine-falls": {
+    "width": 1920,
+    "height": 1024,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYAA0APu1iqU2ppaOiMAgBMB2JbACdACHfNU0DllxDvnIEGAD+ZrZaNt9k0TqZ4XuJxBHPp8umfnBZTJ1ZQ/VclkJIiq+I5cvEftiLgeTxJpkHoPpbiSuJg52acTcHhuv9JQiddkYfVEpsZn8AAA=="
+  },
+  "dest-coonoor-railway-station": {
+    "width": 1920,
+    "height": 1440,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADwBACdASoYABIAPu1qq08ppiOiMBgIATAdiWMAtOgNrP782HC7ntZw9hd3C9fRZGAA/Kc5Dyvtbi/zAmqeCU2r0sAJCNSfpTx+Qcdord3mrn/lIzFes8Fsd1WhFrIgKuB+WmHm13ZZR1+zCBBQAAAA"
+  },
+  "dest-doddabetta-peak": {
+    "width": 1600,
+    "height": 900,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACQAwCdASoYAA0APu1oqk6ppiQiMAgBMB2JaACdACHWfVgQRLZgAP6yEaDDLUw5bUqjfGvzJHwfvq7Ud7nJPahuEG7VpaiNP4FS6Jvzn1+gAA=="
+  },
+  "dest-dolphins-nose": {
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwBACdASoYAA4APu1kqk4ppaQiMAgBMB2JYwC/OCIeTvWeNurRIcHsewAA/Nk538xP22fEJ/LvCdYY1c6M4NeUhcslg7v/CIvs8R6t7j/xQ6TwMICByyocb1LQoH47W95sAA=="
+  },
+  "dest-emerald-lake": {
+    "width": 1920,
+    "height": 1280,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAADwAwCdASoYABAAPu1iqU2ppaOiMAgBMB2JbACdMoACodxed96+04ZAAP7NV4M2VoMysNpmfF7onz5Liqj0SrdLh8PLB6Xi0gEwn4ugcuzvmuSdH1eI1g3NdEG4iBhrqpqvWILm0TD9CLzCad7ltA+k8u7w87wZUcZXUVHwAAA="
+  },
+  "dest-highfield-tea-estate": {
+    "width": 1920,
+    "height": 1440,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAABQBACdASoYABIAPu1kqU2ppaOiMAgBMB2JZQDE2A0Kqo3nr019i1LPcUdAAP7vxrilNIaSSYUCyT6k9Jc/K3bpR71pU5rXJU6RYobrrvBX+qephuTuprtrf8qnoOU3KL2dZdAuJVJqGLPhq0nMA7vgAAA="
+  },
+  "dest-karnataka-siri-garden": {
+    "width": 1920,
+    "height": 1440,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACQBACdASoYABIAPu1opk2ppiMiMBgMATAdiUAVgAIfA83g0GrUZyqgf4Ky8kAA/sUuSdPgihJ6KpAxGzyWNYOhb2LlStqRyyY4CxJWgM5+mGcTrzp6mTltDfbNHvbcgUyIAAAA"
+  },
+  "dest-ketti-valley": {
+    "width": 1920,
+    "height": 1200,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoYAA8APu1kqk2ppaQiMAgBMB2JQBOgA9DC5qv0MhbsR5gAAPce4pCVYIatckET06GqNZ+LOVls1XfI5+4ekvJSh0OtgVkGIGWeHBBw0AA="
+  },
+  "dest-lambs-rock": {
+    "width": 1920,
+    "height": 1080,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAwCdASoYAA4APu1krU6ppaSiMAgBMB2JZQCdACHXa5RXJZ2smJwAAP6wnb7rdAPsM0aXDtRhUUhg6NAwBFzpgkJjzqued2hO0AAA"
+  },
+  "dest-mudumalai": {
+    "width": 1024,
+    "height": 768,
+    "widths": [
+      480,
+      960,
+      1024
+    ],
+    "lqip": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAwBQCdASoYABIAPu1eqk2ppLqiMBgMA1AdiWIAsR8vwSEsqP0QaPPInXYRDBiT0WK8SAD9i7O0XOFl0c6j8x7HYq3ihw3LmX6ehMT1YKCOrtG5rC46o9SCOEjjMfNFDX8PLGOkLqdAKT0Fy/IlEKo21VtTX7G+/9A8w8Z/zDwAAAAA"
+  },
+  "dest-nilgiri-mountain-railway": {
+    "width": 1920,
+    "height": 1233,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABQBACdASoYAA8APu1orU2ppqSiMAgBMB2JQBOmUABqq+T3gyU60GU0LLbAAOH8XSkC0MHFmyZ/ChAPSvQAwxqfO+e5xiuYQITdyEgKpfaVZ0dUFNORoovl26h9uqVqQAA="
+  },
+  "dest-ooty-botanical-garden": {
+    "width": 1920,
+    "height": 1440,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAACwBACdASoYABIAPuFgpk2opaOiMAwBEBwJQBOmXRBVEOS7EOiUnmEs8iZEq7YAAPy0piAk+3jiFgy9b0zY8xOVNPRsiviYPpgG1P0NIpLTf5j/MDkHq445Z+WdEXw8b442XzIYOcrxBQ/FoazBHSUQfkQOmF/KJ4qSa+gA"
+  },
+  "dest-ooty-lake": {
+    "width": 1920,
+    "height": 1272,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQBACdASoYABAAPu1krU6ppaSiMAgBMB2JZQC2yB6HTfm0Rq5p9bg/lAD+7Z7FCufbX2fBXdcFob+z9Sl2HpJrt7wxZOKgUftb5P0PCaHkoGl8e5GVrKAx9iv5jmEmVUAAAA=="
+  },
+  "dest-ooty-rose-garden": {
+    "width": 1920,
+    "height": 1440,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAABwBQCdASoYABIAPu1mpk2ppaMiMBgMATAdiUAVhlBnhASEscx8fJy3AWW/WbqHkIP0cY6gAP7oz1eKk0d5hMX/I1FqpNEVEiabst36SOULws+Ij6xxDcEZ8PdNu802fiNITXQwz5kQLVocdvSxsLdU5yXuPP7THQAAAA=="
+  },
+  "dest-pine-forest": {
+    "width": 1920,
+    "height": 1272,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoYABAAPu1iqU2ppaOiMAgBMB2JYgCw7CFNvkxA2paafTrwAP7pw/lLCtDkUOx7ICko9bHe3zGZ2bUZ83LJbZSkTpHpjSThXnAOKkWPaAA="
+  },
+  "dest-pykara": {
+    "width": 1920,
+    "height": 1440,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwBACdASoYABIAPu1kqU4ppaOiMAgBMB2JQBOl8dA6IrlXRnmyyM99be3fyUPgxwAA/eOvq5JUv0PV8tNCIqudZAvJ/o+2bS086oPCRyT66F/lkaOEz+1399Hxxf23CKJwUrhqW/DOVDHpC9XqWbgAAAA="
+  },
+  "dest-sims-park": {
+    "width": 1920,
+    "height": 1272,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAwCdASoYABAAPu1iqk2ppaQiMAgBMB2JQAAMAeOE26dcsXzDkKAA/u9Jr4iTP9h5CJllVRsiFlc4pfmj1WPl9i/1+iayoYcsYAIKXVrMdjCN97byFAAA"
+  },
+  "dest-tea-factory-museum": {
+    "width": 1920,
+    "height": 1082,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAQBACdASoYAA4APu1kqU2ppaQiMAgBMB2JZAC1GoADUDo9s7ZRLU0D0AD87404ViejOTR9XM+VttLVojPRzk1schY8gVnv5A7uL/PY0+sYatqpw1SuU6kJKJuLhn/jhRNp4yD8feMd58XWgAA="
+  },
+  "dest-tiger-hill-cemetery": {
+    "width": 1920,
+    "height": 866,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAwCdASoYAAsAPu1iqU2ppaOiMAgBMB2JQBdgBH9vzQowVGz8OwAA/tquvucwhUgrTB4dY5DSNSyYLb/4xZI/5P/KLKTawf2WFcJHgAA="
+  },
+  "dest-wellington": {
+    "width": 1920,
+    "height": 1440,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABwBACdASoYABIAPuFcpk2opSOiMAwBEBwJQBadA8EsFUZ1SXcQB1NeAQ5tsAD87z3Hg50aWh7IOsYqYXDpbvBuC8Y1n3LyDrw9hm3wWIF7PuarrEVW/fWItyMlrryVNCkw37lF7+Z+AAAA"
+  },
+  "dest-wenlock-downs": {
+    "width": 1920,
+    "height": 1280,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAwCdASoYABAAPu1kqk4ppaQiMAgBMB2JYgCdACHKIoRObe8GdvSAAP5mtgKZKBfgpgME0U2xDAXjsLYUNMqAb3Y/V8sVuJnLiCODo7E8ilMcxuU8bBUAAAA="
+  },
+  "hill_view_homes_balconyview": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAwBACdASoYAA4APu1mqk2ppaQiMAgBMB2JZgCdMoADTlc+4sK69N4suAAA/pFh9lMSN8+zb+wXj20usewIhSoOiecDu/j3cQOEfh9X7sNrIkQ+LXAAAA=="
+  },
+  "hill_view_homes_balconyview_dam_view": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JYgCdACHZjd//agLe8AD+xd2LF+X0X9WWaDkSwhDNPwZDizNdaF1L8imFUyPhG20K6JCiBWgXtxdl8IrTErogAAA="
+  },
+  "hill_view_homes_balconyview_familroom_living_place": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAwCdASoYAA4APu1iqk2ppaQiMAgBMB2JQBOmUABoXs+3E6tNjAwQAPyLx9ejbwas8YNN5HMc4+r4pggL1afbROnS/ZSoJVmUQJSIkcl/2kaVaDAmNwAA"
+  },
+  "hill_view_homes_balconyview_staircase": {
+    "width": 7680,
+    "height": 4320,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAwBACdASoYAA4APu1kq04ppaQiMAgBMB2JbACdMoACa/wtjMULMgs7bgAA/snHLJimM3zbOn1ou4zspzpCc7a3AwT0BeXBgmAHWQ4eW6pnUN58dINNXSIa9parUonv+VzCbZPaRf8fb/koAAA="
+  },
+  "hill_view_homes_balconyview_steps": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAABwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JbACdMoADTtknPu3Gd0hVpwdr+AD+3s9vggzUCiwW7kFHkW7SGVcMks2pvZIuG6/fCEYIeLCu9ujAQWsCMAEbx50L2qU6uTqspwiYt5ROJk0agAA="
+  },
+  "hill_view_homes_balconyview_terrace": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoYAA4APu1kq04ppaQiMAgBMB2JZACdMoAC9+VMz7SbjwAA/qMJmh3Zo254tQhu81lAhE23sXGvmIJBmMBYa3obU9HSw9k52DerlAQu8kAAAA=="
+  },
+  "hill_view_homes_balconyview_terrace_living_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JZACdACHcOPkHE+yGH9AAAPz5/kdAR8yzRqKdeXj7S6xhrrpS+qHmNMJnSkvqgtijfFmFeSiSkaAAAAA="
+  },
+  "hill_view_homes_entrance": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQBACdASoYAA4APu1kqU4ppaOiMAgBMB2JZgCdABuK03ANpXLVsw014AD+tp1OdxDwHd+4ckH0mnL2uzcjY4V8JP+dItNSqOaaEbd8AtREkWj3Fp8xq5QxwX10kR1ISy1q4AAA"
+  },
+  "hill_view_homes_family_dining": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAQBACdASoYAA4APu1iqU2ppaOiMAgBMB2JQBOmUABfWtKAaAl9plKuoAD4rndqiAJ2dxikuWraWMPiR1D7lcW2q66f3UB2RHrH2ZmPu7hbmbNyyhDjZ09HfEAU2rH4UoGdgAAA"
+  },
+  "hill_view_homes_family_kitchen_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoYAA4APu1kqk4ppaQiMAgBMB2JYgCdAB6PVc2sh8F7c+aAAPlHN0fekWePfmH7xUuhQL/nr/aKFYaNUxcSN9qhNdY2p3BTD4O1BucIeQjdUKVBEj5y4iLY+AA="
+  },
+  "hill_view_homes_family_living_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACwAgCdASoYAA4AA4BaJagCdL1ADRyybBDEqTWC0AAA/uC74FEWIXkCjee0cYtfFMtVu99il/ZJF0ale3dAcJVrL0+jj7EQKhkN7twmaTn/uBBwSLIErVTOW/lAAA=="
+  },
+  "hill_view_homes_family_rest_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoYAA4APu1kq04ppaQiMAgBMB2JYwCsABIxfWYtiIQcY3zMAPdxOggkb10lbDQwE0SY1WKwHclgpngVyRIsaYdR/BEyXLfKic+T5hTFAAA="
+  },
+  "hill_view_homes_family_restroom": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoYAA4APu1kqU2ppaQiMAgBMB2JQBYdhDCabWNhvsD2+AAA/dWM8Qs9uSXym99BX/DAxbcHCGbQO4lulC6sMZnVJBIeyfinUyblrhxdtn+mo1shxqE7UBgA"
+  },
+  "hill_view_homes_family_room_hall": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABQBACdASoYAA4APu1iqk2ppaQiMAgBMB2JYgCxG1ABo0NcgpWrS6E4yTtAAPfPGOXFYkWCLSJJ26pVEPtWIoAkIzGmJ9SqW8JuQtbHURIN94zae989P8iYxvNB79tHxYnf/EA1AAA="
+  },
+  "hill_view_homes_family_room_rest_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAwCdASoYAA4APu1iqk4ppaQiMAgBMB2JZQCdABrKHp8f/uw7hRgA+LSkHM9FGVhhUpw2rxjBsyj1CgNQm7N5+7QeZKdWEWO6SgULl5E3uQ+1orGEQTHTAAA="
+  },
+  "hill_view_homes_family_room_two_sharing": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAwBACdASoYAA4APu1kqU4ppaOiMAgBMB2JQBOmUAAy0+gyFYmWIucKpoAA/kMN3BYfTjeYF/cQhYOIdyLZy7SjiH/NlRFdY9+kpMvCiuCYOcfNNCH1I7pXUAA="
+  },
+  "hill_view_homes_family_tub_bath_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACwAwCdASoYAA4APu1krU2ppaSiMAgBMB2JQBadDRLsgz2bPZbm0AD+YUZ3sc/Ij8zuYO+YlUcIxvv1cNRGAbzM503EQ2OGXKT4vT9DjpprtZOPu1jaK/5QJIAAAA=="
+  },
+  "hill_view_homes_golden_enterance": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQBACdASoYAA4APu1qrU8ppiQiMAgBMB2JbACdMoRwN6AATmdgHIo8IYcAAPcJHQaqa7ITSUM8awvC4rtcIHZGqv8vxK40Q1cbVgszybQMef/Co06YVK/msl+8QnfbYnbvoAAA"
+  },
+  "hill_view_homes_parking": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAwCdASoYAA4APu1kq04ppaQiMAgBMB2JQBOgBDtNfYPes01C6iYAAP35GyezilElGjl4x92TTIFKU8Ux3L48yiFzo91PSrWkP6ordDeL16WuMNTTyqKoAAA="
+  },
+  "hill_view_homes_parking_night_view": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADwAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JaACdAB6JOmIOxJ4qfJjgAP7prQ1Yd9vtw025OLStpht4wylJ0uoQpQIPpGOO50axChSVmeY//2e8Ca4yZfbR5U1Isc+CGz8AAA=="
+  },
+  "hill_view_homes_rest_room_threesharing": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAwCdASoYAA4APu1yrU+pp6QiMAgBMB2JYwCdABZMtF0x6u22VQAA4RM69967U+JqEJ88Z4q15SekzYFBuwv8HSR+DOvaD23MPDMtMAA="
+  },
+  "hill_view_homes_terrace_view": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAQBACdASoYAA4APu1qrU8ppiQiMAgBMB2JbACdMoR4GCU2ZSYPyZmRoAD47+v5SI6w5O5Krw0+fbmYAbm0CKyYo21qc0DPkH6yHfbBVU+fFS1uddt5VPqoGRRI4GappxL44HDbK4nt92cmgDOsmAAA"
+  },
+  "hill_view_homes_three-sharing_bed_rooms": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JYgCdMoACs9qD/PCqLzkZUTESoAD+k370iqzZXRzI7B6DX8aBuQbxTpgoWx6aoNsFqJbQ9fsVPAN508zSzI8MIyfofUSV7dLNMaaHXnNxl/A2K0zyPlkpqucXOAAA"
+  },
+  "hill_view_homes_three_sharing_bed_room_terrace": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoYAA4APu1kqU2ppaOiMAgBMB2JZACdMoABkbgl/lMisFpAAOIfP7d/afRlary8WAQxlbZSn2P2NH2mq/FZGGMPKZR+bfC9H/F+RO6xnYkbXugUDQOVl+D6d2sjwwECmHYAAA=="
+  },
+  "hill_view_homes_three_sharing_bedroom_terrace_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABwBACdASoYAA4APu1iqk2ppaQiMAgBMB2JZgCdMoR8eCZdKo+qwNkv263zgAD+5z8flJa3jJuWWi2Tq4MLZSO3D0S0UL9e4+0EHnQK/X0inc/+TprdPexJklM7nYWebSW2grmbcMzRsqSpMv+AAA=="
+  },
+  "hill_view_homes_three_sharing_dining": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASoYAA4APu1kqU2ppaOiMAgBMB2JYgCdLwABnaBtRcg6myQ0UPgA/pgkOKxLyEvqcbN8cSBPgmlgWCLpJx0IZUr+b9gEnlESsBooiOId7AdTBjEikBc04UScjaU75tRuw19AAA=="
+  },
+  "hill_view_homes_three_sharing_living_hall": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAABwBACdASoYAA4APu1kq04ppaQiMAgBMB2JagCdMoRwAB5lmVXKzuSC0tXWgAD9/RyZ1KKeF+zb6GjdeJPwtC9Qhffm0+dF8hBSmzvdaDTr32n+rsu7knX3gyYT/UbtDAAAAA=="
+  },
+  "hill_view_homes_three_sharing_rest_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADwAwCdASoYAA4APu1kq04ppaQiMAgBMB2JZQC7ABevOiUgVe7DSpCAAPzWPEfmYWgh4Md7IEt6D/bBc/ItTpYh+M2ya3kU9Vlq/aBI6ogy5f1wZRuzT0rE+AazrwiNn6AAAA=="
+  },
+  "hill_view_homes_three_sharing_wardobe": {
+    "width": 7680,
+    "height": 4320,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACQAwCdASoYAA4APu1iqk4ppaQiMAgBMB2JYwCsABjdZ/W53NMgAP6NgWtP5vUVyaU2Vp/4dIEdbDXwLVjb0iUR/4QEnRhUsEnfy0EeyAAAAA=="
+  },
+  "hill_view_homes_threesharing_balconyview_living": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAwCdASoYAA4APu1iqk4ppaQiMAgBMB2JQBOmUAAwoofRUmReAksAAP3RZucUOP9MUGKJ06m8SGHnE3Dh8gesto5H5WzHO3vOkoQMcbXCyjBC2yhjJv4x0+ySIPZayrSoMlQGZTBeQAAA"
+  },
+  "hill_view_homes_threesharing_dining_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JYgCdABO8R+teKHNGW3iQAP7G4SsLDsi9cGV+wEpg2oK9ytfgF7tS4Em/iNQjFMmscuVn7gK8kK+GVYK/3d0Fy7BDVxZAty7mzxDlyn+4uhuaSSAAAA=="
+  },
+  "hill_view_homes_two_sharing_bed_rooms": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JYgCdAB6veiVpsxH06CJOhQAA/rNym2+ASAHSZlZDHonGmPmEVs4ew+rvtfAEz2xlJiNDZOWBjvje8eitPtkOgGQi6glZr/8MfVNBas26kYkbi1gLCuraRay2j/njrR5TGzUtQKgAAA=="
+  },
+  "hill_view_homes_two_sharing_bedroom": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAwBACdASoYAA4APu1iqk4ppaQiMAgBMB2JbACdMoR3AB9hlsFMSmWvqwAA3h07QT5OpYK6zmCcZBNQnMs5Dx9w9D72FM2V3jgc+xziLeSZS5T2NJ84rS8VksIdLsaEqg0pY5cZWQP50+RpwwxYXr+59COhAAAA"
+  },
+  "hill_view_homes_two_sharing_rest_rooom": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADwAwCdASoYAA4APu1krU6ppaSiMAgBMB2JQBOgAvcW8SIx521Fei8AAP6ZHi4gRSLJW9qdtu3weBwb73LnM22m3zHPmZrv4Uw5a0YJVn7KYRV/gRvXjIRcKJxeFHYA+EYAAA=="
+  },
+  "hill_view_homes_two_sharing_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAABwBACdASoYAA4APu1kqU2ppaOiMAgBMB2JYgCdAywBPf+4dQp41OVPyK13QAD+r5y1iUnyKdj4TjFwlJrtWhNnpAuHMaKoDYM95tO5UaKcpnRRX00iwNqXt9/crTL1cSI6jBOleD4MYjnoB09rqW8W5G1c2HRUgAA="
+  },
+  "hill_view_homes_twosharing_badroom": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JQBOgAx6VKc3wib6YFuAA/o061FmollMDbHZAagwDlpb57DghNQm9+zGBkY8PUBX9jOk3BvTmC5NNI9iB9+mnffT6/mJgAAA="
+  },
+  "hill_view_homes_twosharing_terrace_view_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JbACdMoR3ACrFx13EKu3Oqjzs8AD3zGkrQeVyCz0T7UHjSmxfFb87Io18rXamhxxpEHjPN1Vr5hzGOpl0cQ5+LYrU8IiQLkktBXqpr0M5zN8P+Z7RgAAA"
+  },
+  "hill_view_homes_wardobe_two_sharing_room": {
+    "width": 1672,
+    "height": 941,
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoYAA4APu1iqk2ppaQiMAgBMB2JQBOgAxulJfawwFMreAD+s7EPnwbIHBE4ymO3fbmHrGrumjdBjL5F974L5ERrYv/csNycUVAZppSd4SskrynLmEaY3LdD4lNAAA=="
+  }
+}
