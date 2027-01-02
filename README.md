@@ -30,14 +30,14 @@ this config in `src/data/assistantAnswers.js`; its tick-box requests are `specia
 - The logo is `public/images/original/brand/Hill_view_Homes_logo.png`.
 
 ## Live availability and admin page (Firebase)
-The site is connected to the Firebase project `hillviewhomes-25e7b` (`firebaseConfig` in
+The site is connected to the Firebase project `hillviewhomes-30e38` (`firebaseConfig` in
 `src/data/siteConfig.js`). It shows booked dates, saves each booking and has an `/admin` page.
-In the [Firebase console](https://console.firebase.google.com/project/hillviewhomes-25e7b):
+In the [Firebase console](https://console.firebase.google.com/project/hillviewhomes-30e38):
 
 1. Firestore Database → **Rules** → paste [`firestore.rules`](firestore.rules) → **Publish**
    (again after every change to that file).
 2. Authentication → Sign-in method → enable **Email/Password**. Then Users → **Add user**:
-   `admin@hillviewhomes-25e7b.firebaseapp.com` with a strong password. On the site the owner
+   `admin@hillviewhomes-30e38.firebaseapp.com` with a strong password. On the site the owner
    signs in with the username `admin` (the part before the @).
    Firestore → create the collection `admins` with a document whose id is that user's UID.
 3. Authentication → Settings → **Authorized domains** → add the live domain.

@@ -66,12 +66,12 @@ export const seo = {
  *  Set to null to switch Firebase off: enquiries then only go to WhatsApp.
  */
 export const firebaseConfig = {
-  apiKey: 'AIzaSyAxXStGOwn4RVe-85UfN8FczYmkIGJGf0c',
-  authDomain: 'hillviewhomes-25e7b.firebaseapp.com',
-  projectId: 'hillviewhomes-25e7b',
-  storageBucket: 'hillviewhomes-25e7b.firebasestorage.app',
-  messagingSenderId: '921275179447',
-  appId: '1:921275179447:web:f5f3589e23983ba173c832',
+  apiKey: 'AIzaSyCtXM1ox-KfKxJL2xQTUPUlNa8awfGHCe8',
+  authDomain: 'hillviewhomes-30e38.firebaseapp.com',
+  projectId: 'hillviewhomes-30e38',
+  storageBucket: 'hillviewhomes-30e38.firebasestorage.app',
+  messagingSenderId: '513690475435',
+  appId: '1:513690475435:web:8dd0ced11966bb1ac650ee',
 };
 
 /* ── Amenities & services ─────────────────────────────────────────────────────
